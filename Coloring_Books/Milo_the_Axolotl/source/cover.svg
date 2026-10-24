@@ -1,0 +1,37 @@
+<svg width="600" height="800" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="800" fill="white" stroke="black" stroke-width="10" />
+  
+  <!-- Title -->
+  <text x="300" y="150" font-family="Arial" font-size="60" text-anchor="middle" font-weight="bold" stroke="black" stroke-width="2" fill="none">MILO</text>
+  <text x="300" y="220" font-family="Arial" font-size="40" text-anchor="middle" font-weight="bold" stroke="black" stroke-width="2" fill="none">THE AXOLOTL</text>
+  
+  <!-- Milo -->
+  <g transform="translate(150, 250) scale(1.5)">
+    <!-- Body -->
+    <ellipse cx="100" cy="150" rx="70" ry="100" stroke="black" stroke-width="8" fill="none" />
+    <!-- Head -->
+    <ellipse cx="100" cy="80" rx="80" ry="60" stroke="black" stroke-width="8" fill="none" />
+    <!-- Gills -->
+    <path d="M 30 60 Q 10 50 20 40" stroke="black" stroke-width="8" fill="none" />
+    <path d="M 30 70 Q 10 60 20 50" stroke="black" stroke-width="8" fill="none" />
+    <path d="M 30 80 Q 10 70 20 60" stroke="black" stroke-width="8" fill="none" />
+    <path d="M 170 60 Q 190 50 180 40" stroke="black" stroke-width="8" fill="none" />
+    <path d="M 170 70 Q 190 60 180 50" stroke="black" stroke-width="8" fill="none" />
+    <path d="M 170 80 Q 190 70 180 60" stroke="black" stroke-width="8" fill="none" />
+    <!-- Eyes -->
+    <circle cx="70" cy="70" r="10" fill="black" />
+    <circle cx="130" cy="70" r="10" fill="black" />
+    <!-- Smile -->
+    <path d="M 70 90 Q 100 120 130 90" stroke="black" stroke-width="8" fill="none" />
+  </g>
+  
+  <!-- Bubbles -->
+  <circle cx="100" cy="100" r="20" stroke="black" stroke-width="5" fill="none" />
+  <circle cx="130" cy="130" r="10" stroke="black" stroke-width="5" fill="none" />
+  <circle cx="500" cy="200" r="30" stroke="black" stroke-width="5" fill="none" />
+  <circle cx="530" cy="230" r="15" stroke="black" stroke-width="5" fill="none" />
+  <circle cx="100" cy="700" r="40" stroke="black" stroke-width="5" fill="none" />
+  
+  <!-- Subtitle -->
+  <text x="300" y="720" font-family="Arial" font-size="30" text-anchor="middle" font-weight="bold" stroke="black" stroke-width="2" fill="none">COLORING BOOK</text>
+</svg>

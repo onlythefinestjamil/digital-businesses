@@ -1,0 +1,7 @@
+<svg width="600" height="800" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="800" fill="white" stroke="black" stroke-width="10" />
+  <text x="300" y="300" font-family="Arial" font-size="40" text-anchor="middle" font-weight="bold">This book belongs to:</text>
+  <line x1="100" y1="350" x2="500" y2="350" stroke="black" stroke-width="5" />
+  <text x="300" y="450" font-family="Arial" font-size="20" text-anchor="middle">Draw a picture of yourself here!</text>
+  <rect x="100" y="500" width="400" height="200" stroke="black" stroke-width="5" fill="none" />
+</svg>
