@@ -15,7 +15,7 @@ The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages f
 - PDF: `make_pdf.py` with `svglib==2.5.0` and `reportlab==5.1.3` (`requirements.txt`).
 - Pages are SVG at 2550×3300 (8.5×11 at 300 DPI).
 - No TypeScript, ESLint, Expo, `app.json`, `eas.json`, Info.plist, or Android manifest.
-- No CI existed. `.github/workflows/check.yml` now runs syntax checks, unit tests, and a PDF smoke build. It does not deploy.
+- No CI existed. `.github/workflows/check.yml` now runs syntax checks, unit tests, and a PDF smoke build. It does not deploy. The actions are `checkout` v7, `setup-node` v7, and `setup-python` v7, which run on Node 24. The job itself still uses Node 22 and Python 3.12.
 
 ## How to run, build, and test
 
