@@ -574,12 +574,15 @@ def page_26():
     s += f'<text x="300" y="400" font-family="Arial" font-size="30" fill="#1a1a1a">1 = Blue</text>'
     s += f'<text x="300" y="500" font-family="Arial" font-size="30" fill="#1a1a1a">2 = Green</text>'
     s += f'<text x="300" y="600" font-family="Arial" font-size="30" fill="#1a1a1a">3 = Yellow</text>'
-    s += large_circle(1200, 700, 150)
-    s += f'<text x="1150" y="720" font-family="Arial" font-size="40" fill="#1a1a1a">1</text>'
-    s += seaweed(1600, 1200, 400)
-    s += f'<text x="1550" y="900" font-family="Arial" font-size="40" fill="#1a1a1a">2</text>'
-    s += star_fish(800, 1400, 120, 0)
-    s += f'<text x="760" y="1430" font-family="Arial" font-size="40" fill="#1a1a1a">3</text>'
+    def numbered(body, label, x, y):
+        return (
+            f'<g data-region="{label}">{body}'
+            f'<text data-label="{label}" x="{x}" y="{y}" text-anchor="middle" '
+            f'font-family="Arial" font-size="40" fill="#1a1a1a">{label}</text></g>'
+        )
+    s += numbered(large_circle(1200, 700, 150), "1", 1200, 700)
+    s += numbered(seaweed(1600, 1200, 400), "2", 1600, 1180)
+    s += numbered(star_fish(800, 1400, 120, 0), "3", 800, 1400)
     s += instruction("Color by the numbers!")
     s += page_number(26)
     return svg_wrapper(s, 26)

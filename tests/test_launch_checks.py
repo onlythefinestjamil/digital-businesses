@@ -12,7 +12,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from tests.svg_bounds import ink_violations
+from tests.svg_bounds import ink_violations, labels_outside_their_regions
 
 ROOT = Path(__file__).resolve().parents[1]
 V3_DIR = ROOT / "Coloring_Books" / "Milo_36_Page_Prototype"
@@ -160,6 +160,18 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3_plain"', plain)
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
+
+    def test_color_by_number_labels_sit_inside_their_shapes(self):
+        pages = [
+            V3_DIR / "pages_v3" / "page_26.svg",
+            V3_DIR / "pages_v2" / "page_26.svg",
+        ]
+        for path in pages:
+            root = ET.parse(path).getroot()
+            outside = labels_outside_their_regions(root)
+            self.assertEqual(outside, [], path.name)
+            labels = [el for el in root.iter() if el.get("data-label")]
+            self.assertGreaterEqual(len(labels), 3, path.name)
 
     def test_decision_aids_do_not_add_a_license(self):
         docs = ROOT / "docs"

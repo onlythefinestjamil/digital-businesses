@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 18 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, the v3 review sheet, and a check that `docs/` adds no `LICENSE`. |
+| `python3 -m unittest discover -s tests -v` | 19 tests, pass. Includes the safe-margin check, embedded-font preflight, color-by-number label placement, and the v3 review sheet. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -128,7 +128,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 2. v2 contact sheet still holds all 36 pages, which is what a contact sheet is for. The wrap is now a nested viewport.
 3. Running `generate_prototype.js` alone used to stop at page 33. It now loads `complete_pages.js` and writes all 36. The contact sheet is still `build_prototype.js`.
 4. Dead moon branch removed.
-5. Some color-by-number labels sit near, rather than centered in, their shapes. The legend (1 blue, 2 green, 3 yellow) is on the page.
+5. Color-by-number digits on v2 and v3 page 26 sit inside their shapes. A test checks each `data-label` anchor. The legend (1 blue, 2 green, 3 yellow) stays beside the key, not inside a shape.
 
 ## Audit checklist
 

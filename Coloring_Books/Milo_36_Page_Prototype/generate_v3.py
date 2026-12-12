@@ -916,28 +916,39 @@ def p25():
     s += page_num(25)
     return svg_page(s, 25)
 
+def numbered_region(body, label, x, y, size=40):
+    """A coloring region with its digit at an interior point."""
+    mark = text(x, y, label, size).replace("<text ", f'<text data-label="{label}" ', 1)
+    return f'<g data-region="{label}">{body}{mark}</g>'
+
+
 def p26():
     """Color by number."""
     s = header("COLOR BY NUMBER!")
     s += text(300, 400, "1 = Blue", 36)
     s += text(300, 500, "2 = Green", 36)
     s += text(300, 600, "3 = Yellow", 36)
-    # Items
-    s += circle(1200, 700, 150)
-    s += circle(1200, 700, 75, sw=INNER)
-    s += text(1150, 720, "1", 40)
-    s += seaweed(1600, 1200, 400)
-    s += text(1550, 900, "2", 40)
-    s += starfish(800, 1400, 120, 0)
-    s += starfish(800, 1400, 60, 0)
-    s += text(760, 1430, "3", 40)
-    # Extra shapes
-    s += circle(1800, 1400, 80)
-    s += text(1750, 1420, "1", 36)
-    s += starfish(500, 1700, 90, 0.3)
-    s += text(460, 1730, "3", 36)
-    s += fish(1500, 1700, 0.6)
-    s += text(1450, 1720, "1", 36)
+    # Each digit sits at the center of its region, or just inside a wide shape.
+    s += numbered_region(
+        circle(1200, 700, 150) + circle(1200, 700, 75, sw=INNER),
+        "1",
+        1200,
+        700,
+        40,
+    )
+    # 1610,840 is inside the seaweed stem, not in the empty swing of the wave.
+    s += numbered_region(seaweed(1600, 1200, 400), "2", 1610, 840, 40)
+    s += numbered_region(
+        starfish(800, 1400, 120, 0) + starfish(800, 1400, 60, 0),
+        "3",
+        800,
+        1400,
+        40,
+    )
+    s += numbered_region(circle(1800, 1400, 80), "1", 1800, 1400, 36)
+    s += numbered_region(starfish(500, 1700, 90, 0.3), "3", 500, 1700, 36)
+    # A point in the fish body, not on the outline.
+    s += numbered_region(fish(1500, 1700, 0.6), "1", 1512, 1700, 36)
     s += instr("Color by the numbers!")
     s += page_num(26)
     return svg_page(s, 26)

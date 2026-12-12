@@ -30,6 +30,36 @@ def _apply(m, x, y):
     return (a * x + c * y + e, b * x + d * y + f)
 
 
+def _invert(m):
+    a, b, c, d, e, f = m
+    det = a * d - b * c
+    if abs(det) < 1e-9:
+        return (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    return (
+        d / det,
+        -b / det,
+        -c / det,
+        a / det,
+        (c * f - d * e) / det,
+        (b * e - a * f) / det,
+    )
+
+
+def _inside_polygon(x, y, pts):
+    inside = False
+    if len(pts) < 3:
+        return False
+    j = len(pts) - 1
+    for i, (xi, yi) in enumerate(pts):
+        xj, yj = pts[j]
+        if (yi > y) != (yj > y):
+            denom = yj - yi
+            if abs(denom) > 1e-9 and x < (xj - xi) * (y - yi) / denom + xi:
+                inside = not inside
+        j = i
+    return inside
+
+
 def _scale_of(m):
     a, b, c, d, _, _ = m
     return math.sqrt(abs(a * d - c * b))
@@ -482,6 +512,63 @@ def ink_violations(root, slack=0.75):
             if len(outside) >= 6:
                 return outside, box
     return outside, box
+
+
+def labels_outside_their_regions(root):
+    """Text with data-label must sit inside a shape in the same group.
+
+    The anchor point is the test, in the shape's own coordinates. A circle
+    uses its center as the pole of inaccessibility. Other shapes use a
+    ray test on the path.
+    """
+    parents = {child: parent for parent in root.iter() for child in list(parent)}
+    ident = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    ctms = {root: _transform(root.get("transform"))}
+
+    def ctm_for(el):
+        if el in ctms:
+            return ctms[el]
+        parent = parents.get(el)
+        base = ctm_for(parent) if parent is not None else ident
+        ctms[el] = _mul(base, _transform(el.get("transform")))
+        return ctms[el]
+
+    def contains(shape, x, y):
+        local = _apply(_invert(ctm_for(shape)), x, y)
+        lx, ly = local
+        tag = shape.tag.split("}")[-1]
+        if tag == "circle":
+            cx, cy = float(shape.get("cx", 0)), float(shape.get("cy", 0))
+            r = float(shape.get("r", 0))
+            return (lx - cx) ** 2 + (ly - cy) ** 2 <= (r + 1) ** 2
+        if tag == "ellipse":
+            cx, cy = float(shape.get("cx", 0)), float(shape.get("cy", 0))
+            rx, ry = float(shape.get("rx", 1)), float(shape.get("ry", 1))
+            return ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2 <= 1.01
+        if tag == "path":
+            return _inside_polygon(lx, ly, _path_points(shape.get("d", "")))
+        if tag == "polygon":
+            nums = _nums(shape.get("points", ""))
+            return _inside_polygon(lx, ly, list(zip(nums[0::2], nums[1::2])))
+        return False
+
+    outside = []
+    for el in root.iter():
+        if el.tag.split("}")[-1] != "text" or not el.get("data-label"):
+            continue
+        parent = parents.get(el)
+        if parent is None:
+            outside.append(el.get("data-label"))
+            continue
+        x, y = _apply(ctm_for(el), float(el.get("x", 0)), float(el.get("y", 0)))
+        shapes = [
+            node
+            for node in parent.iter()
+            if node is not el and node.tag.split("}")[-1] in ("circle", "ellipse", "path", "polygon")
+        ]
+        if not any(contains(shape, x, y) for shape in shapes):
+            outside.append(f"{el.get('data-label')} at ({x:.0f},{y:.0f})")
+    return outside
 
 
 def stroke_weights(root):
