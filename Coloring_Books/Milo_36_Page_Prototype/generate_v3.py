@@ -58,24 +58,32 @@ def g(transform=""):
 def eg():
     return '</g>'
 
-def circle(cx, cy, r, sw=SW):
+def _sw(sw):
+    return SW if sw is None else sw
+
+def circle(cx, cy, r, sw=None):
     # A 1pt stroke closes a circle whose radius is under about 0.5pt.
+    sw = _sw(sw)
     if sw == INNER:
         r = max(float(r), INNER / 2 + pt(0.6))
     return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{SC}" stroke-width="{sw}" />'
 
-def ellipse(cx, cy, rx, ry, sw=SW):
-    return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{SC}" stroke-width="{sw}" />'
+def ellipse(cx, cy, rx, ry, sw=None, extra=""):
+    sw = _sw(sw)
+    return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{SC}" stroke-width="{sw}"{extra} />'
 
-def rect(x, y, w, h, sw=SW, dash=None):
+def rect(x, y, w, h, sw=None, dash=None):
+    sw = _sw(sw)
     dashed = f' stroke-dasharray="{dash}"' if dash else ""
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{SC}" stroke-width="{sw}"{dashed} />'
 
-def line(x1, y1, x2, y2, sw=SW, dash=None):
+def line(x1, y1, x2, y2, sw=None, dash=None):
+    sw = _sw(sw)
     dashed = f' stroke-dasharray="{dash}"' if dash else ""
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{SC}" stroke-width="{sw}" stroke-linecap="round"{dashed} />'
 
-def pth(d, sw=SW, dash=None):
+def pth(d, sw=None, dash=None):
+    sw = _sw(sw)
     dashed = f' stroke-dasharray="{dash}"' if dash else ""
     return f'<path d="{d}" fill="none" stroke="{SC}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"{dashed} />'
 
@@ -86,6 +94,23 @@ def text(x, y, t, size=28):
 # ============================================================
 # RICH CHARACTER ASSETS — many internal shapes for coloring
 # ============================================================
+
+def _wide_gills(r):
+    """Three lobes a side, spaced so a 4pt stroke still leaves paper between them."""
+    lobe_ry = max(16.0, r * 0.11)
+    spacing = lobe_ry * 2 + SW + pt(8)
+    s = ""
+    for side in (-1, 1):
+        for i in (-1, 0, 1):
+            s += ellipse(
+                side * r * 1.25,
+                -r * 0.45 + i * spacing,
+                r * 0.48,
+                lobe_ry,
+                extra=' data-gill="1"',
+            )
+    return s
+
 
 def milo_full(cx, cy, scale=1.0, rotation=0):
     """Milo with lots of internal detail — gills, segments, spots."""
@@ -104,18 +129,21 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
     # Head
     s += ellipse(0, -r*0.8, r, r*0.85)
     
-    # External gills — 3 pairs with branch details
-    for i, gy in enumerate([-0.9, -0.6, -0.3]):
-        gy_val = gy * r * 0.3
-        # Left gill — main branch
-        s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
-        # Left gill sub-branches
-        s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
-        s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
-        # Right gill
-        s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
-        s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
-        s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
+    if SW >= pt(3.5):
+        s += _wide_gills(r)
+    else:
+        # External gills — 3 pairs with branch details
+        for i, gy in enumerate([-0.9, -0.6, -0.3]):
+            gy_val = gy * r * 0.3
+            # Left gill — main branch
+            s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
+            # Left gill sub-branches
+            s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
+            s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
+            # Right gill
+            s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
+            s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
+            s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
     
     # Eyes — big circles with inner pupils
     s += circle(-r*0.35, -r*0.95, 25*scale)
@@ -1170,15 +1198,18 @@ def milo_with_shirt(cx, cy, scale=1.0, rotation=0):
 
     # Head
     s += ellipse(0, -r*0.8, r, r*0.85)
-    # External gills — 3 pairs with branch details
-    for gy in (-0.9, -0.6, -0.3):
-        gy_val = gy * r * 0.3
-        s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
-        s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
-        s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
-        s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
-        s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
-        s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
+    if SW >= pt(3.5):
+        s += _wide_gills(r)
+    else:
+        # External gills — 3 pairs with branch details
+        for gy in (-0.9, -0.6, -0.3):
+            gy_val = gy * r * 0.3
+            s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
+            s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
+            s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
+            s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
+            s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
+            s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
     # Eyes + smile
     s += circle(-r*0.35, -r*0.95, 25*scale)
     s += circle(r*0.35, -r*0.95, 25*scale)
@@ -1296,20 +1327,42 @@ def caregiver_note():
     return svg_page(s, 0)
 
 
+def write_pages(output_dir, outline_pt=2):
+    """Write all 37 pages. outline_pt 2 is the book. 4 is the optional redraw."""
+    global SW
+    previous = SW
+    SW = pt(outline_pt)
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        for i, fn in enumerate(ALL_PAGES, 1):
+            filepath = os.path.join(output_dir, f"page_{i:02d}.svg")
+            with open(filepath, "w", encoding="utf-8") as handle:
+                handle.write(fn())
+            print(f"  page_{i:02d}.svg — {fn.__doc__}")
+    finally:
+        SW = previous
+    print(f"\nGenerated {len(ALL_PAGES)} pages at {outline_pt}pt → {output_dir}")
+
+
 if __name__ == "__main__":
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages_v3")
-    os.makedirs(output_dir, exist_ok=True)
-    draft_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "drafts")
-    os.makedirs(draft_dir, exist_ok=True)
-    draft_path = os.path.join(draft_dir, "caregiver_note.svg")
-    with open(draft_path, "w", encoding="utf-8") as handle:
-        handle.write(caregiver_note())
-    print(f"  draft caregiver note — {draft_path}")
-    
-    for i, fn in enumerate(ALL_PAGES, 1):
-        filepath = os.path.join(output_dir, f"page_{i:02d}.svg")
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(fn())
-        print(f"  page_{i:02d}.svg — {fn.__doc__}")
-    
-    print(f"\n✅ Generated {len(ALL_PAGES)} rich pages!")
+    import argparse
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    parser = argparse.ArgumentParser(description="Write the Milo v3 interior.")
+    parser.add_argument("--outline", type=float, default=2, help="Outline weight in points. Default 2.")
+    parser.add_argument("--out", default=None, help="Output directory. Default pages_v3, or pages_4pt when outline is 4.")
+    args = parser.parse_args()
+    if args.out:
+        output_dir = args.out
+    elif args.outline == 2:
+        output_dir = os.path.join(here, "pages_v3")
+    else:
+        output_dir = os.path.join(here, "pages_4pt")
+    if args.outline == 2:
+        draft_dir = os.path.join(here, "drafts")
+        os.makedirs(draft_dir, exist_ok=True)
+        draft_path = os.path.join(draft_dir, "caregiver_note.svg")
+        with open(draft_path, "w", encoding="utf-8") as handle:
+            handle.write(caregiver_note())
+        print(f"  draft caregiver note — {draft_path}")
+    write_pages(output_dir, args.outline)

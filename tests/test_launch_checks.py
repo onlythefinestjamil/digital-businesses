@@ -161,6 +161,40 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_optional_4pt_interior_keeps_gills_apart_and_2pt_is_the_book(self):
+        mod = load_module("generate_v3_4pt", V3_DIR / "generate_v3.py")
+        book = (V3_DIR / "pages_v3" / "page_02.svg").read_text(encoding="utf-8")
+        self.assertIn('stroke-width="8.33"', book)
+        self.assertNotIn('data-gill', book)
+        old = mod.SW
+        mod.SW = mod.pt(4)
+        try:
+            svg = mod.p02()
+        finally:
+            mod.SW = old
+        self.assertIn('data-gill="1"', svg)
+        self.assertIn(f'stroke-width="{mod.pt(4)}"', svg)
+        root = ET.fromstring(svg)
+        gills = [el for el in root.iter() if el.get("data-gill") == "1"]
+        self.assertEqual(len(gills), 6)
+        by_x = {}
+        for el in gills:
+            cx = round(float(el.get("cx")))
+            key = cx
+            for existing in list(by_x):
+                if abs(existing - cx) <= 40:
+                    key = existing
+                    break
+            by_x.setdefault(key, []).append(el)
+        self.assertEqual(len(by_x), 2)
+        for group in by_x.values():
+            group.sort(key=lambda el: float(el.get("cy")))
+            for top, bottom in zip(group, group[1:]):
+                gap = (float(bottom.get("cy")) - float(bottom.get("ry"))) - (
+                    float(top.get("cy")) + float(top.get("ry"))
+                )
+                self.assertGreaterEqual(gap, mod.pt(4) * 2)
+
     def test_four_point_samples_keep_the_gills_separate(self):
         mod = load_module("stroke_samples", V3_DIR / "stroke_samples.py")
         sample_dir, sheet = mod.write_samples(V3_DIR)

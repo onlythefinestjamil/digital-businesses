@@ -35,7 +35,7 @@ def _make_pdf():
     return module
 
 
-def check_svgs(pages_dir, total=TOTAL):
+def check_svgs(pages_dir, total=TOTAL, max_outline_pt=2.5):
     errors = []
     warnings = []
     weights = set()
@@ -63,9 +63,11 @@ def check_svgs(pages_dir, total=TOTAL):
             errors.append(f"{os.path.basename(path)} art leaves the 0.5in safe area: {outside[:3]}")
         for weight in stroke_weights(root):
             weights.add(weight)
-            # 1pt inner marks, 1.5pt guides, 2pt outlines. Under 1pt fails.
-            if weight > 2.5:
-                errors.append(f"{os.path.basename(path)} stroke {weight}pt is above the 2pt outline")
+            # 1pt inner marks. The book outline is 2pt. A 4pt alternate may pass a higher cap.
+            if weight > max_outline_pt + 0.2:
+                errors.append(
+                    f"{os.path.basename(path)} stroke {weight}pt is above the {max_outline_pt}pt outline cap"
+                )
             elif weight < 0.95:
                 errors.append(
                     f"{os.path.basename(path)} stroke {weight}pt is under the 1pt inner-mark minimum"
@@ -174,6 +176,8 @@ def main(argv=None):
     parser.add_argument("--pages", default=PAGES_DIR)
     parser.add_argument("--pdf", default=DEFAULT_PDF)
     parser.add_argument("--total", type=int, default=TOTAL)
+    parser.add_argument("--pdf-pages", type=int, default=None, help="Expected PDF page count, if it differs from the SVG count.")
+    parser.add_argument("--max-outline", type=float, default=2.5, help="Fail strokes above this many points.")
     parser.add_argument("--skip-pdf", action="store_true")
     parser.add_argument("--bleed", type=float, default=0.0)
     parser.add_argument("--gutter", type=float, default=0.0)
@@ -182,7 +186,7 @@ def main(argv=None):
     parser.add_argument("--trim", default=None, help="WIDTHxHEIGHT inches. Default 8.5x11.")
     args = parser.parse_args(argv)
 
-    svg_report = check_svgs(args.pages, args.total)
+    svg_report = check_svgs(args.pages, args.total, max_outline_pt=args.max_outline)
     _print_report("SVG", svg_report)
     errors = list(svg_report["errors"])
     if not args.skip_pdf:
@@ -193,7 +197,7 @@ def main(argv=None):
         geo = _make_pdf().page_geometry(
             trim, args.bleed, args.gutter, args.marks, outside_bleed=args.outside_bleed
         )
-        pdf_report = check_pdf(args.pdf, args.total, geo["media"])
+        pdf_report = check_pdf(args.pdf, args.pdf_pages or args.total, geo["media"])
         _print_report("PDF", pdf_report)
         errors.extend(pdf_report["errors"])
     return 1 if errors else 0

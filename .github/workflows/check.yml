@@ -49,6 +49,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils
           python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py
+          python3 Coloring_Books/Milo_36_Page_Prototype/generate_v3.py --outline 4
+          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --pages Coloring_Books/Milo_36_Page_Prototype/pages_4pt --output /tmp/milo-4pt.pdf
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pages Coloring_Books/Milo_36_Page_Prototype/pages_4pt --pdf /tmp/milo-4pt.pdf --max-outline 4.6
+          python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py --pdf /tmp/milo-4pt.pdf --out Coloring_Books/Milo_36_Page_Prototype/proof/4pt
       - uses: actions/upload-artifact@v7
         with:
           name: milo-page-review
