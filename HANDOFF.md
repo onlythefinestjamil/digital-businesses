@@ -30,7 +30,7 @@ python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
 python3 -m unittest discover -s tests -v
 ```
 
-`node Milo_Prototype/generate_prototype.js` writes only pages 1–33. Pages 34–36 come from `complete_pages.js`. Use `build_prototype.js` for all 36 and the contact sheet.
+`node Milo_Prototype/generate_prototype.js` writes all 36 pages. It loads `complete_pages.js` for pages 34–36. `build_prototype.js` runs that, then the contact sheet. `complete_pages.js` can still be run on its own.
 
 The early review sheet is `Coloring_Books/Milo_the_Axolotl/review/index.html`. Image paths are `../source/`.
 
@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 12 tests, pass. Includes the 0.5in safe-margin check on every v1, v2, and v3 page. |
+| `python3 -m unittest discover -s tests -v` | 13 tests, pass. Includes the 0.5in safe-margin check on every v1, v2, and v3 page, and a check that `generate_prototype.js` writes 36 pages. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.txt --disable-pip --no-deps` | No known vulnerabilities for the two direct pins. Transitive deps are not hash-locked. |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -116,7 +116,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 
 1. v1 contact sheet used to be placeholders. It now embeds the pages.
 2. v2 contact sheet still holds all 36 pages, which is what a contact sheet is for. The wrap is now a nested viewport.
-3. Running `generate_prototype.js` alone still stops at page 33. The build script is the supported command.
+3. Running `generate_prototype.js` alone used to stop at page 33. It now loads `complete_pages.js` and writes all 36. The contact sheet is still `build_prototype.js`.
 4. Dead moon branch removed.
 5. Some color-by-number labels sit near, rather than centered in, their shapes. The legend (1 blue, 2 green, 3 yellow) is on the page.
 
@@ -142,7 +142,7 @@ Every item from the attached audit, checked against the repo rather than trusted
 | Page numbers 0.2in from the trim (`H-60`). | True for v3 and v2. 60/300 = 0.2in. | Fixed. Baseline is `H - MARGIN - 20` (0.57in). |
 | No tests or CI. | True. | Fixed. `tests/` and `.github/workflows/check.yml`. |
 | v2 contact sheet nests 36 SVGs. | True. A full `<svg>` document was placed inside a scaled `<g>`. | Fixed as a nested viewport. The sheet still contains 36 pages. |
-| `generate_prototype.js` writes 33 pages; 34–36 need `complete_pages.js`. | True. | Documented. `build_prototype.js` runs both, then the contact sheet. |
+| `generate_prototype.js` writes 33 pages; 34–36 need `complete_pages.js`. | True before the fix. | Fixed. `generate_prototype.js` loads `complete_pages.js`. `build_prototype.js` then builds the contact sheet. |
 | Dead `moon` branch in `generate_v3.py`. | True. `moon(...) if False`. `moon` was never defined. | Removed. |
 | iOS/Android not ready. No login, so Sign in with Apple is N/A. | True. | Open with the app-vs-print decision. |
 | No committed secrets. PDF rebuild 37/37. `pip-audit` clean. | No secret-like strings found (keys, tokens, private keys). PDF rebuild reproduced at 37/37. Direct-pin audit clean. | Holds. See rotation. |

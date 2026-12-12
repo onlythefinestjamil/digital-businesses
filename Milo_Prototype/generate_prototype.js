@@ -44,5 +44,7 @@ const pagesData=[
 ['Goodbye Water World','Color the badge and say: I explored!',`${milo(250,470)}${snail(570,470)}<circle cx="425" cy="800" r="100"/><path d="M425 735l20 45 50 5-38 32 12 48-44-25-44 25 12-48-38-32 50-5z"/>`]
 ];
 pagesData.forEach((p,i)=>fs.writeFileSync(path.join(pages,`page_${String(i+1).padStart(2,'0')}.svg`),art(i+1,p[0],p[1],p[2])));
-console.log(`generated ${pagesData.length} SVG pages`);
-console.log('pages 34-36 come from complete_pages.js; run build_prototype.js for all 36 and the contact sheet');
+// Pages 34-36 live in complete_pages.js. Loading it here makes this script
+// a complete 36-page write. build_prototype.js adds the contact sheet.
+require('./complete_pages.js');
+console.log(`generated ${pagesData.length + 3} SVG pages`);

@@ -6,6 +6,7 @@ reportlab or svglib are imported.
 import importlib.util
 import os
 import re
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -154,6 +155,20 @@ class LaunchChecks(unittest.TestCase):
         for src in srcs:
             self.assertTrue((html_path.parent / src).is_file(), src)
             self.assertIn("alt=", html)
+
+    def test_generate_prototype_writes_all_36_pages(self):
+        script = (ROOT / "Milo_Prototype" / "generate_prototype.js").read_text(encoding="utf-8")
+        self.assertIn("require('./complete_pages.js')", script)
+        proc = subprocess.run(
+            ["node", "Milo_Prototype/generate_prototype.js"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("generated 36 SVG pages", proc.stdout)
+        for n in range(1, 37):
+            self.assertTrue((ROOT / "Milo_Prototype" / "pages" / f"page_{n:02d}.svg").is_file())
 
     def test_pdf_build_refuses_a_missing_page(self):
         mod = load_module("make_pdf", V3_DIR / "make_pdf.py")

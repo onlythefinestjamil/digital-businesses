@@ -1,4 +1,4 @@
-// One command for the v1 interior: pages 1-33, pages 34-36, then the contact sheet.
+// One command for the v1 interior. generate_prototype.js writes pages 1-36
+// (it loads complete_pages.js for 34-36). This script then builds the contact sheet.
 require('./generate_prototype.js');
-require('./complete_pages.js');
 require('./make_contact_sheet.js');
