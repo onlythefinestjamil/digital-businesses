@@ -37,4 +37,4 @@
 35. Continue AB pattern: circle, square, circle, square; draw next two.
 36. Open coloring/share prompt.
 
-**QA note:** Pages 1–36 were checked against this key by instruction type. Open-ended pages intentionally have no single solution. Page 8 bin labels are represented by matching shapes rather than safety claims.
+**QA note:** Pages 1–36 were checked against this key by instruction type. Open-ended pages intentionally have no single solution. Page 8 bin labels are represented by matching shapes rather than safety claims. Page 22 art was corrected from 9 leaves to 10 so it matches this key, and the digit row no longer inherits the outline stroke. Page 18 choices are labeled listen, share, and push. This key describes the v1 prototype in `Milo_Prototype/pages/`, not the v3 interior.

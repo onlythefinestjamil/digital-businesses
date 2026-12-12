@@ -1,0 +1,164 @@
+# HANDOFF
+
+For the next agent (Hermes). Owner: Jamil Mateen Johnson (Momentum Labs / Illustrators Ent LLC). Repo: public `digital-businesses`. Branch for this work: `fix/launch-2027`. Do not merge, deploy, change billing, or edit production environment.
+
+## What this is
+
+A coloring-book prototype for **Milo the Axolotl** (ages 4–6), plus two older drafts. It is not a mobile app and not a website. There is no login, no payment code, and no store project.
+
+The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages from `generate_v3.py` (36 plus a Born to Swim bonus) and `Milo_Coloring_Book_v3_FULL.pdf`. `generate_v2.py` is the previous 36-page draft. `Milo_Prototype/` is the first 36-page interior. `Coloring_Books/Milo_the_Axolotl/` is an early sprint with 5 drawings.
+
+## Stack
+
+- Node.js scripts in `Milo_Prototype/`. Standard library only (`fs`, `path`). No `package.json`.
+- Python generators: `generate_v2.py`, `generate_v3.py`. Standard library only.
+- PDF: `make_pdf.py` with `svglib==2.5.0` and `reportlab==5.1.3` (`requirements.txt`).
+- Pages are SVG at 2550×3300 (8.5×11 at 300 DPI).
+- No TypeScript, ESLint, Expo, `app.json`, `eas.json`, Info.plist, or Android manifest.
+- No CI existed. `.github/workflows/check.yml` now runs syntax checks, unit tests, and a PDF smoke build. It does not deploy.
+
+## How to run, build, and test
+
+No environment variables. `.env.example` says so. `.gitignore` ignores `.env` and `.env.*`.
+
+```bash
+python3 Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
+python3 Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
+node Milo_Prototype/build_prototype.js
+pip install -r requirements.txt
+python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
+python3 -m unittest discover -s tests -v
+```
+
+`node Milo_Prototype/generate_prototype.js` writes only pages 1–33. Pages 34–36 come from `complete_pages.js`. Use `build_prototype.js` for all 36 and the contact sheet.
+
+The early review sheet is `Coloring_Books/Milo_the_Axolotl/review/index.html`. Image paths are `../source/`.
+
+## Checks, before and after
+
+Before this pass, on `main` (`055a2d7`):
+
+| Check | Result |
+| --- | --- |
+| `node --check` on the 3 Node scripts | Pass |
+| `python3 -m py_compile` on the 3 Python scripts | Pass |
+| Unit tests, TypeScript, ESLint | None existed |
+| `npm audit` | Fail, `ENOLOCK`. No `package.json`. Confirmed, not invented. |
+| SVG parse | 118 files, 0 failures. An earlier audit said 114. That count was the 109 numbered pages plus 5 sprint sources, and it skipped the two contact sheets, the cover concept, and the character reference. |
+| PDF | The committed file was a 37-page build. `make_pdf.py` still saved a PDF when a page was missing. |
+| `pip-audit` | Not run before, because there was no requirements file. |
+| Expo / prebuild | Not an Expo project. |
+
+After this pass:
+
+| Check | Result |
+| --- | --- |
+| `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
+| `python3 -m py_compile` on the 3 Python scripts | Pass |
+| `python3 -m unittest discover -s tests -v` | 11 tests, pass |
+| `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
+| `pip-audit -r requirements.txt --disable-pip --no-deps` | No known vulnerabilities for the two direct pins. Transitive deps are not hash-locked. |
+| `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
+| Generator idempotence | A second run of v1, v2, and v3 produced no file changes. |
+
+## What this pass changed
+
+- Generators write next to the script. They no longer use a hardcoded Windows path.
+- v3 outline stroke is 2pt (`stroke-width="8.33"` at 300 DPI). It was 4 canvas units, about 1pt. v2 uses the same 2pt constant. See the stroke note under P0.
+- v3 page numbers sit inside the 0.5in margin (`y="3130"`). They were 0.2in from the trim. v2 page numbers match.
+- v3 page 8 counts five numbered bubbles. The extra unnumbered cluster is gone.
+- v3 page 11 trace path is dashed.
+- v3 page 13 dashed guides join circle–circle, star–star, and square–square.
+- v3 page 16 flower stems stop above the instruction. They used to reach y=3250.
+- v3 page 29 is a maze that blocks a straight line from the entrance to the exit. v2 page 29 matches that fix. v2 previously had the same non-blocking walls; its match page never drew the wrong guide lines.
+- v3 floor art that sat on the instruction or in the trim was lifted. A unit test rejects geometry below y=3150.
+- v3 draw boxes (pages 22 and 36) stop above the instruction, and the inner box on page 22 is dashed.
+- `make_pdf.py` fails closed. `requirements.txt` pins the PDF libraries.
+- Review sheet image paths point at `../source/`. The page has `lang`, a description, and alt text.
+- v1 page 22 has 10 leaves, matching the answer key, and the digit row is not stroked by the outline group.
+- v1 page 18 choices are labeled listen, share, and push.
+- v1 "DRAW HERE" text is no longer stroked.
+- `build_prototype.js` builds all 36 v1 pages and a contact sheet that embeds the art. The old sheet was 36 boxes that said "SVG PAGE".
+- v2 contact sheet uses nested SVG viewports instead of wrapping a full document in a scaled group.
+- Removed the dead `moon(...) if False` call in `generate_v3.py`. `moon` was not defined.
+- Added `tests/test_launch_checks.py`, `.github/workflows/check.yml`, root `README.md`, `.gitignore`, `.env.example`, and `Milo_v3_Activity_Answer_Key.md`.
+- Manifest now says 4 rows are drawn and 32 are pending, and points at v3.
+
+## Launch blockers
+
+### P0 — must fix before a 2027 launch
+
+1. **No app to submit, if the target is the stores.** Verified: no bundle id, package name, version, build numbers, icons, splash, permission strings, EAS, privacy policy, `app.json`, or native project. Ages 4–6 means a kids app also needs a COPPA/Kids privacy policy before any account or data collection. There is no login, so Sign in with Apple and account deletion are not required yet. This stays open because building an app is a product decision. See Needs Jamil's OK.
+2. **A real 4–6pt preschool stroke needs new art.** Verified the bug: v2's comment said 4pt and the code used 4 canvas units (~0.96pt). On a 390px-wide phone that is about 0.6px and disappears. A render at 4pt (`stroke-width` ~16.7) fused the gill fronds into shapes a child cannot color. This pass sets 2pt, the heaviest weight that kept the fronds separate. 2pt is still thin on a phone at full-page fit (~1.2px). Do not bump the constant to 4pt without redrawing the characters.
+3. **Not print-ready.** No bleed, no chosen trim or gutter, no paper test, no human page-by-page visual QA. Page numbers are inside a 0.5in safe margin. That is not a printer spec.
+4. **No LICENSE.** The repo is public. Do not add a license without the owner.
+5. **Which interior ships is unconfirmed.** This pass treats v3 as current. v1, v2, and the early sprint are still in the tree and disagree with each other.
+
+### P1 — should fix
+
+1. Early sprint: 32 of 36 manifest rows are still pending. The review sheet only shows the 5 files that exist. v3 supersedes that folder, but the folder is easy to mistake for the book.
+2. v2 seaweed and similar floor drawings still root on the margin. v2 is the previous draft. Its maze, trace weight, flower stems, page numbers, and stroke were fixed. A full v2 footer pass was not done.
+3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
+4. Activity art is structurally fixed and still visually plain (large empty areas, simple maze). An illustrator pass is separate from the bug fixes.
+5. Dependency audit covers the two direct pins only. There is no hashed lock of transitive packages.
+6. The only HTML page is a local review sheet. It now has a title, description, language, and alt text. There is no public marketing site to do SEO for.
+7. Print-page accessibility (instruction size, contrast) needs a person. The review sheet's basics are in place.
+
+### P2 — nice to have
+
+1. v1 contact sheet used to be placeholders. It now embeds the pages.
+2. v2 contact sheet still holds all 36 pages, which is what a contact sheet is for. The wrap is now a nested viewport.
+3. Running `generate_prototype.js` alone still stops at page 33. The build script is the supported command.
+4. Dead moon branch removed.
+5. Some color-by-number labels sit near, rather than centered in, their shapes. The legend (1 blue, 2 green, 3 yellow) is on the page.
+
+## Audit checklist
+
+Every item from the attached audit, checked against the repo rather than trusted.
+
+| Audit item | Verdict | Status |
+| --- | --- | --- |
+| Not an app. No bundle id, version, icons, splash, EAS, privacy policy. Kids/COPPA if it is a store app. | True. No app shell. | Open. Needs Jamil's OK. |
+| Stroke is 4 canvas units (~1pt), not 4pt. `generate_v3.py` and `generate_v2.py`. | True. 4/300×72 = 0.96pt. | Partial. Now 2pt in real points. 4pt fuses gills. P0 redraw. |
+| v3 match lines join circle to star and rect to circle. | True before the fix. | Fixed. Guides are dashed and join like shapes. |
+| v3 "dotted" trace is solid. No `dasharray` in v3. | True before the fix. v2 already had a dash, at a hairline width. | Fixed in v3. v2 dash widened to the 2pt outline. |
+| v3 maze does not block the path. | True. Same bug in v2. | Fixed in v3 and v2. |
+| v3 count page adds 6 extra bubbles. | True. `bubbles(..., 6, ...)` after five numbered bubbles. | Fixed. Page 8 has five bubbles. |
+| v3 flower stems cross the footer (y=3250). | True. | Fixed. Stems end at y=2350. Other floor art that crossed the instruction was lifted. |
+| Generators write only a hardcoded Windows path. | True, both generators. | Fixed. Output is beside the script. |
+| Review images 404, 5/5. | True. `index.html` looked in its own folder. Files are in `../source/`. | Fixed. |
+| Manifest: 31 pages still pending. | Wrong count. 4 rows are Done, 32 are Pending. The fifth SVG is the turnaround, not a page row. | Documented in the manifest. The 32 pages are still undrawn. |
+| Answer key says 10 leaves; art has 9. Digits inherit stroke-width 9. | True. Nine `l` commands. The digit `<text>` sat inside the stroked group. | Fixed. 10 leaves, `stroke="none"` on the digits. |
+| v1 page 18 choices are unlabeled icons. | True. | Fixed. Labels: listen, share, push. |
+| `make_pdf.py` still saves if a page is missing. No dependency file. | True. | Fixed. Fail closed. `requirements.txt` added. |
+| Page numbers 0.2in from the trim (`H-60`). | True for v3 and v2. 60/300 = 0.2in. | Fixed. Baseline is `H - MARGIN - 20` (0.57in). |
+| No tests or CI. | True. | Fixed. `tests/` and `.github/workflows/check.yml`. |
+| v2 contact sheet nests 36 SVGs. | True. A full `<svg>` document was placed inside a scaled `<g>`. | Fixed as a nested viewport. The sheet still contains 36 pages. |
+| `generate_prototype.js` writes 33 pages; 34–36 need `complete_pages.js`. | True. | Documented. `build_prototype.js` runs both, then the contact sheet. |
+| Dead `moon` branch in `generate_v3.py`. | True. `moon(...) if False`. `moon` was never defined. | Removed. |
+| iOS/Android not ready. No login, so Sign in with Apple is N/A. | True. | Open with the app-vs-print decision. |
+| No committed secrets. PDF rebuild 37/37. `pip-audit` clean. | No secret-like strings found (keys, tokens, private keys). PDF rebuild reproduced at 37/37. Direct-pin audit clean. | Holds. See rotation. |
+
+## Needs Jamil's OK
+
+1. **Launch channel.** Print (KDP or another printer) or a kids app (App Store / Play Store) or both. This pass did not add an app, a privacy policy, or a terms page. A kids app or any site that collects data needs a COPPA privacy policy first. A print book does not, until there is a site.
+2. **Stroke.** Accept 2pt for this geometry, or pay for a redraw so outlines can be 4–6pt without closing the gill fronds.
+3. **Canonical interior.** Confirm v3, including the page 37 bonus, is the book. v1 and v2 stay as history unless you want them removed.
+4. **Names, title, imprint.** Metadata in `Milo_Metadata_Draft.md` is a private draft. "Little Lantern Press" appears only as a pending manifest row. Pricing is intentionally unset.
+5. **Printer spec.** Trim, bleed, gutter, paper, ISBN. Not chosen here.
+6. **License and whether this public repo stays public** once the art is commercial. No `LICENSE` file was added.
+7. **Publication, accounts, listings, uploads.** The existing QA notes say those are not authorized. This pass did not do them.
+8. **AI / platform disclosure** at listing time. The metadata draft says the SVGs are procedural, not from a generative image tool. Confirm before any listing.
+
+## Secrets and rotation
+
+No secrets, API keys, tokens, or private keys were found in the tree. Nothing to rotate. No value was copied into `.env` or `.env.example`.
+
+The generators did contain a hardcoded local Windows output path (a filesystem path, not a credential). That path was removed from the working tree. It remains in git history on `main`. Do not treat it as a secret, and do not rewrite history to scrub it unless the owner asks.
+
+## Next steps
+
+1. Get the decisions above. Do not start an app shell or a privacy policy until the channel is chosen.
+2. If the channel is print: lock a printer spec, add bleed, then do a human pass over all 37 v3 pages and a test print.
+3. If the channel is a kids app: the owner writes the COPPA policy and the product scope first. A store project would be new work, not a silent edit of these generators.
+4. Keep shipping on `fix/launch-2027`. Fetch and rebase onto the remote branch before every push. If a draft PR for this branch already exists, push to it. Do not open a second PR. Do not merge.

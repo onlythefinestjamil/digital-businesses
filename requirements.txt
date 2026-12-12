@@ -1,0 +1,4 @@
+# PDF build only. The SVG generators use the Python and Node standard libraries.
+# Pin the versions that were checked with pip-audit for this repo.
+svglib==2.5.0
+reportlab==5.1.3

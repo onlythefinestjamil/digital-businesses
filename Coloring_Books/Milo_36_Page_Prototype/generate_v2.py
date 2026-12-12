@@ -2,14 +2,14 @@
 Milo the Axolotl — Commercial-Grade Coloring Book Generator v2
 Generates a sellable 36-page coloring book with:
 - Master character assets (Milo, Tula, Bloop) for 100% continuity
-- Bold consistent stroke-width (4pt) across all pages
+- Outline stroke of 2pt at 300 DPI. A literal 4pt stroke fuses the gill fronds.
 - Closed paths (Z command) on every shape
 - Story arc: Introduction → Exploration → Activities → Conclusion
 - 8.5x11 canvas at 300 DPI (2550x3300 viewBox)
 - 0.5-inch safe margins
 - Activity pages (counting, matching, tracing, drawing prompts)
 
-Output: pages/page_01.svg through page_36.svg
+Output: pages_v2/page_01.svg through page_36.svg
 """
 
 import os
@@ -18,7 +18,15 @@ import math
 # Canvas dimensions
 W, H = 2550, 3300
 MARGIN = 150  # 0.5 inch at 300 DPI
-STROKE_WIDTH = 4
+DPI = 300
+
+def pt(points):
+    """Canvas units that print at `points` on this 300 DPI page."""
+    return round(points * DPI / 72.0, 2)
+
+# 2pt is the heaviest outline that keeps the gill fronds colorable.
+# The old value 4 was 4 canvas units (~1pt), not 4pt.
+STROKE_WIDTH = pt(2)
 STROKE_COLOR = "#1a1a1a"
 
 # ============================================================
@@ -173,8 +181,8 @@ def page_header(title, subtitle=""):
     return s
 
 def page_number(n):
-    """Page number in bottom corner."""
-    return f'<text x="{W-MARGIN}" y="{H-60}" text-anchor="end" font-family="Arial, sans-serif" font-size="20" fill="{STROKE_COLOR}">Page {n}</text>'
+    """Page number inside the 0.5in margin. H-60 sat 0.2in from the trim."""
+    return f'<text x="{W-MARGIN}" y="{H - MARGIN - 20}" text-anchor="end" font-family="Arial, sans-serif" font-size="20" fill="{STROKE_COLOR}">Page {n}</text>'
 
 def instruction(text, y=None):
     """Activity instruction text."""
@@ -319,7 +327,7 @@ def page_11():
     s = ''
     s += page_header("Trace Milo's Path")
     # Dotted line path
-    s += f'<path d="M {MARGIN} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W-MARGIN} {H//2}" fill="none" stroke="{STROKE_COLOR}" stroke-width="2" stroke-dasharray="10 10" />'
+    s += f'<path d="M {MARGIN} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W-MARGIN} {H//2}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" stroke-dasharray="48 32" />'
     s += milo_full(MARGIN + 50, H//2, 0.6)
     s += star_fish(W - MARGIN - 50, H//2, 80, 0)
     s += instruction("Help Milo find his way! Trace the dotted line.")
@@ -392,9 +400,9 @@ def page_16():
     # Flowers — simple circles
     for i in range(4):
         x = W//4 + i * 400
-        y = H - MARGIN - 200
+        y = H - MARGIN - 360
         s += large_circle(x, y, 60)
-        s += f'<line x1="{x}" y1="{y+60}" x2="{x}" y2="{y+200}" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
+        s += f'<line x1="{x}" y1="{y+60}" x2="{x}" y2="{y+120}" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
         s += f'<line x1="{x-30}" y1="{y+100}" x2="{x-60}" y2="{y+80}" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
     s += instruction("Color Tula's flower garden!")
     s += page_number(16)
@@ -569,15 +577,27 @@ def page_28():
     return svg_wrapper(s, 28)
 
 def page_29():
-    """Maze — simple path."""
+    """Maze — one path. A straight line from the entrance to the exit is blocked."""
     s = ''
     s += page_header("Help Milo Find His Way!")
-    # Simple maze walls
-    s += f'<rect x="{MARGIN}" y="{H//3}" width="{W//3}" height="{STROKE_WIDTH*10}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
-    s += f'<rect x="{W//2}" y="{H//3+200}" width="{W//3}" height="{STROKE_WIDTH*10}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
-    s += f'<rect x="{W//4}" y="{2*H//3}" width="{W//2}" height="{STROKE_WIDTH*10}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" />'
-    s += milo_full(MARGIN + 50, H//2, 0.5)
-    s += star_fish(W - MARGIN - 50, H//2, 80, 0)
+    left, right, top, bot = 520, 2050, 780, 2550
+    gap = 160
+    start_y = top + 180
+    end_y = bot - 180 - gap
+    shelf1 = top + (bot - top) // 3
+    shelf2 = top + 2 * (bot - top) // 3
+    def wall(x1, y1, x2, y2):
+        return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" stroke-linecap="round" />'
+    s += wall(left, top, right, top)
+    s += wall(left, bot, right, bot)
+    s += wall(left, top, left, start_y)
+    s += wall(left, start_y + gap, left, bot)
+    s += wall(right, top, right, end_y)
+    s += wall(right, end_y + gap, right, bot)
+    s += wall(left, shelf1, right - 280, shelf1)
+    s += wall(left + 280, shelf2, right, shelf2)
+    s += milo_full(left - 200, start_y + gap // 2, 0.42)
+    s += star_fish(right + 160, end_y + gap // 2, 80, 0)
     s += instruction("Draw a path through the maze to the star!")
     s += page_number(29)
     return svg_wrapper(s, 29)
@@ -692,7 +712,7 @@ ALL_PAGES = [
 ]
 
 if __name__ == "__main__":
-    output_dir = "C:/Users/Tap/Digital_Businesses/Coloring_Books/Milo_36_Page_Prototype/pages_v2"
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages_v2")
     os.makedirs(output_dir, exist_ok=True)
     
     print(f"Generating {len(ALL_PAGES)} pages...")
@@ -718,9 +738,11 @@ if __name__ == "__main__":
         row = (i - 1) // cols
         x = 10 + col * (cell_w + 20)
         y = 10 + row * (cell_h + 20)
-        sheet += f'<g transform="translate({x},{y}) scale({cell_w / W})">'
-        sheet += page_fn()
-        sheet += '</g>'
+        page = page_fn()
+        inner = page[page.find(">") + 1:page.rfind("</svg>")]
+        sheet += f'<svg x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" viewBox="0 0 {W} {H}">'
+        sheet += inner
+        sheet += '</svg>'
     
     sheet += '</svg>'
     
