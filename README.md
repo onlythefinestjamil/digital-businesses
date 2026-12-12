@@ -22,7 +22,18 @@ No environment variables. See `.env.example`. Do not commit a `.env` file.
 
 ## Run
 
-Regenerate the current interior:
+`make` is the entry point. `make help` lists the targets.
+
+```bash
+make build       # 2pt pages and the letter PDF
+make preflight   # SVG and PDF checks, including region size and closed outlines
+make proof       # page PNGs under Coloring_Books/Milo_36_Page_Prototype/proof/
+make test        # unit tests
+```
+
+`make build-4pt` writes the optional 4pt interior and `/tmp/milo-4pt.pdf`. `make interiors` builds the letter, 8×10, and 8.25×11 interiors with placeholder front matter. The 8.25×11 build is also single-sided (a blank back after each coloring page). None of those replace the letter PDF.
+
+The same scripts still run on their own. Regenerate the current interior:
 
 ```bash
 python3 Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
@@ -67,19 +78,11 @@ That needs `pdftoppm` (poppler-utils). It writes PNGs under `Coloring_Books/Milo
 
 ## Test
 
-There is no TypeScript project and no ESLint config. Checks:
+There is no TypeScript project and no ESLint config.
 
 ```bash
-node --check Milo_Prototype/generate_prototype.js
-node --check Milo_Prototype/complete_pages.js
-node --check Milo_Prototype/make_contact_sheet.js
-node --check Milo_Prototype/build_prototype.js
-python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
-python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
-python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3_plain.py
-python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
-python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
-python3 -m unittest discover -s tests -v
+make syntax
+make test
 ```
 
 `npm audit` does not apply: there is no `package.json` and no Node dependency. GitHub Actions runs the same checks on push and pull request (`.github/workflows/check.yml`). That workflow does not deploy.

@@ -18,44 +18,22 @@ jobs:
         with:
           python-version: "3.12"
       - name: Syntax
-        run: |
-          node --check Milo_Prototype/generate_prototype.js
-          node --check Milo_Prototype/complete_pages.js
-          node --check Milo_Prototype/make_contact_sheet.js
-          node --check Milo_Prototype/build_prototype.js
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3_plain.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/render_proof.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/stroke_samples.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/cover_template.py
-          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/regions.py
+        run: make syntax
       - name: Unit checks
-        run: python3 -m unittest discover -s tests -v
+        run: make test
       - name: PDF smoke
         run: |
           python3 -m pip install --require-hashes -r requirements.lock
           python3 -m pip install pip-audit==2.10.1
           python3 -m pip_audit -r requirements.lock --disable-pip
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-proof.pdf --bleed 0.125 --marks
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8.5x11 --front-matter --output /tmp/milo-letter-fm.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-letter-fm.pdf --pdf-pages 40
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8x10 --bleed 0.125 --outside-bleed --front-matter --output /tmp/milo-8x10.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8x10.pdf --trim 8x10 --bleed 0.125 --outside-bleed --pdf-pages 40
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8.25x11 --bleed 0.125 --outside-bleed --front-matter --single-sided --output /tmp/milo-8.25x11.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8.25x11.pdf --trim 8.25x11 --bleed 0.125 --outside-bleed --pdf-pages 77
+          make build
+          make preflight
+          make interiors
           sudo apt-get update
           sudo apt-get install -y poppler-utils
-          python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py
-          python3 Coloring_Books/Milo_36_Page_Prototype/generate_v3.py --outline 4
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --pages Coloring_Books/Milo_36_Page_Prototype/pages_4pt --output /tmp/milo-4pt.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pages Coloring_Books/Milo_36_Page_Prototype/pages_4pt --pdf /tmp/milo-4pt.pdf --max-outline 4.6
-          python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py --pdf /tmp/milo-4pt.pdf --out Coloring_Books/Milo_36_Page_Prototype/proof/4pt
+          make proof
+          make build-4pt
+          make proof-4pt
       - uses: actions/upload-artifact@v7
         with:
           name: milo-page-review

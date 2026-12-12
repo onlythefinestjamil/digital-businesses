@@ -21,13 +21,14 @@ The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages f
 
 No environment variables. `.env.example` says so. `.gitignore` ignores `.env` and `.env.*`.
 
+The Makefile is the entry point: `make build`, `make preflight`, `make proof`, `make test`. `make build-4pt` is the optional 4pt interior. `make interiors` builds the three trims with placeholder front matter (the 8.25×11 one is also single-sided). `make help` lists them. The older scripts still run on their own. Archived folders, `Milo_Prototype/`, `generate_v2.py`, and `generate_v3_plain.py` stay, because they are the earlier interiors. No other source file was unused.
+
 ```bash
-python3 Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
+make build
+make preflight
+make test
 python3 Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
 node Milo_Prototype/build_prototype.js
-pip install -r requirements.txt
-python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
-python3 -m unittest discover -s tests -v
 ```
 
 `node Milo_Prototype/generate_prototype.js` writes all 36 pages. It loads `complete_pages.js` for pages 34–36. `build_prototype.js` runs that, then the contact sheet. `complete_pages.js` can still be run on its own.
@@ -192,6 +193,6 @@ The generators did contain a hardcoded local Windows output path (a filesystem p
 ## Next steps
 
 1. Get the decisions above. Drafts that do not choose for you are in `docs/`. Do not start an app shell or a privacy policy until the channel is chosen.
-2. If the channel is print: Jamil picks trim, bleed, gutter, and paper. The proof command is `make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf` (those numbers are an example, not a decision). Then a human pass over all 37 v3 pages and a test print. The PDF embeds Liberation Sans.
+2. If the channel is print: Jamil picks trim, bleed, gutter, paper, 2pt or 4pt, and single-sided or not. `make interiors` and `make build-4pt` build every option. `make proof` writes the page PNGs. Then a human pass over all 37 v3 pages and a test print. The PDF embeds Liberation Sans.
 3. If the channel is a kids app: the owner writes the COPPA policy and the product scope first. A store project would be new work, not a silent edit of these generators.
 4. Keep shipping on `fix/launch-2027`. Fetch and rebase onto the remote branch before every push. If a draft PR for this branch already exists, push to it. Do not open a second PR. Do not merge.
