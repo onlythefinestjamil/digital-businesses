@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 20 tests, pass. Includes margins, embedded fonts, color-by-number labels, short caregiver lines, and the v3 review sheet. |
+| `python3 -m unittest discover -s tests -v` | 21 tests, pass. Includes margins, embedded fonts, 1pt inner marks, color-by-number labels, short caregiver lines, and the review checklist. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -119,7 +119,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 3. Page lines are short and use the same sentence shapes (Color, Count, Trace, Match, Draw, Find, Connect). A grown-up note draft is `drafts/caregiver_note.svg` and `docs/caregiver-note-draft.md`. It is not in the 37-page PDF. A person still needs to read the lines aloud with a child.
 4. Activity pages were visually plain. A scenery pass added shores, plants, clouds, and shells on the sparse pages, and the rainbow trace is now a 2pt dashed arc. Regions stay large. `generate_v3_plain.py` still writes the pre-scenery art to `pages_v3_plain/` (gitignored). The review sheet is `Coloring_Books/Milo_36_Page_Prototype/review/index.html`. A human illustrator pass is still open. Inner marks are 1pt, and tiny inner circles are kept open so that stroke does not fill them.
 5. Dependency audit now covers the hashed lock, not only the two direct pins. `pip-audit 2.10.1` reported no known vulnerabilities. CI installs with `--require-hashes`.
-6. Local HTML is the two review sheets (archived sprint, and v3). Both have a title, description, language, and alt text. There is no public marketing site to do SEO for.
+6. Local HTML is the two review sheets (archived sprint, and v3). Both have a title, description, language, alt text, and a main landmark. There is no public marketing site to do SEO for.
 7. Print-page accessibility (instruction size, contrast) needs a person. Review PNGs and a checklist are in `docs/human-review-checklist.md`. `render_proof.py` writes gitignored PNGs. CI uploads them as the `milo-page-review` artifact. That artifact is not a release.
 
 ### P2 — nice to have
