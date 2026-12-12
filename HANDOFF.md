@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 16 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, and the v3 review sheet. |
+| `python3 -m unittest discover -s tests -v` | 17 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, the v3 review sheet, and a check that `docs/` adds no `LICENSE`. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -98,6 +98,10 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 - The proof puts the existing SVG on the trim. Bleed is blank. Marks sit outside the bleed in a 0.25in slug. Gutter is removed from the content width and kept on the spine side (left on odd pages, right on even pages).
 - `preflight.py` checks 37 pages, 2550×3300 SVG pages, ink inside 0.5in, strokes (error above 2.5pt or below 0.25pt; warning under 1.25pt), PDF page count, media box, and font embedding. Current strokes are 2pt outlines, 1.5pt guides, and 0.72pt inner marks. The PDF uses Helvetica and Helvetica-Bold and does not embed them.
 
+### Decision drafts
+
+`docs/` holds four drafts and an index. They do not choose a channel, a license, a trim, a title, an imprint, or a price, and they do not add a `LICENSE` file.
+
 ## Launch blockers
 
 ### P0 — must fix before a 2027 launch
@@ -115,7 +119,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
 4. Activity pages were visually plain. A scenery pass added shores, plants, clouds, and shells on the sparse pages, and the rainbow trace is now a 2pt dashed arc. Regions stay large. `generate_v3_plain.py` still writes the pre-scenery art to `pages_v3_plain/` (gitignored). The review sheet is `Coloring_Books/Milo_36_Page_Prototype/review/index.html`. A human illustrator pass is still open. Inner marks at 0.72pt were left alone so the pupils do not fill in.
 5. Dependency audit now covers the hashed lock, not only the two direct pins. `pip-audit 2.10.1` reported no known vulnerabilities. CI installs with `--require-hashes`.
-6. The only HTML page is a local review sheet. It now has a title, description, language, and alt text. There is no public marketing site to do SEO for.
+6. Local HTML is the two review sheets (archived sprint, and v3). Both have a title, description, language, and alt text. There is no public marketing site to do SEO for.
 7. Print-page accessibility (instruction size, contrast) needs a person. The review sheet's basics are in place.
 
 ### P2 — nice to have
@@ -151,16 +155,16 @@ Every item from the attached audit, checked against the repo rather than trusted
 | `generate_prototype.js` writes 33 pages; 34–36 need `complete_pages.js`. | True before the fix. | Fixed. `generate_prototype.js` loads `complete_pages.js`. `build_prototype.js` then builds the contact sheet. |
 | Dead `moon` branch in `generate_v3.py`. | True. `moon(...) if False`. `moon` was never defined. | Removed. |
 | iOS/Android not ready. No login, so Sign in with Apple is N/A. | True. | Open with the app-vs-print decision. |
-| No committed secrets. PDF rebuild 37/37. `pip-audit` clean. | No secret-like strings found (keys, tokens, private keys). PDF rebuild reproduced at 37/37. Direct-pin audit clean. | Holds. See rotation. |
+| No committed secrets. PDF rebuild 37/37. `pip-audit` clean. | No secret-like strings found (keys, tokens, private keys). PDF rebuild reproduced at 37/37. The hashed lock audited clean. | Holds. See rotation. |
 
 ## Needs Jamil's OK
 
-1. **Launch channel.** Print (KDP or another printer) or a kids app (App Store / Play Store) or both. This pass did not add an app, a privacy policy, or a terms page. A kids app or any site that collects data needs a COPPA privacy policy first. A print book does not, until there is a site.
+1. **Launch channel.** Print (KDP or another printer) or a kids app (App Store / Play Store) or both. Options are in `docs/print-vs-app.md`. This pass did not add an app, a privacy policy, or a terms page. A kids app or any site that collects data needs a COPPA privacy policy first (`docs/coppa-kids-privacy-checklist.md`). A print book does not, until there is a site.
 2. **Stroke.** Accept 2pt for this geometry, or pay for a redraw so outlines can be 4–6pt without closing the gill fronds.
 3. **Canonical interior.** Confirm v3, including the page 37 bonus, is the book. v1 and v2 stay as history unless you want them removed.
 4. **Names, title, imprint.** Metadata in `Milo_Metadata_Draft.md` is a private draft. "Little Lantern Press" appears only as a pending manifest row. Pricing is intentionally unset.
-5. **Printer spec.** Trim, bleed, gutter, paper, ISBN. Not chosen here.
-6. **License and whether this public repo stays public** once the art is commercial. No `LICENSE` file was added.
+5. **Printer spec.** Trim, bleed, gutter, paper, ISBN. Not chosen here. Blank questions are in `docs/printer-spec-questionnaire.md`.
+6. **License and whether this public repo stays public** once the art is commercial. No `LICENSE` file was added. Options, with art and code separated, are in `docs/license-options.md`.
 7. **Publication, accounts, listings, uploads.** The existing QA notes say those are not authorized. This pass did not do them.
 8. **AI / platform disclosure** at listing time. The metadata draft says the SVGs are procedural, not from a generative image tool. Confirm before any listing.
 
@@ -172,7 +176,7 @@ The generators did contain a hardcoded local Windows output path (a filesystem p
 
 ## Next steps
 
-1. Get the decisions above. Do not start an app shell or a privacy policy until the channel is chosen.
+1. Get the decisions above. Drafts that do not choose for you are in `docs/`. Do not start an app shell or a privacy policy until the channel is chosen.
 2. If the channel is print: Jamil picks trim, bleed, gutter, and paper. The proof command is `make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf` (those numbers are an example, not a decision). Then a human pass over all 37 v3 pages and a test print. Fonts are not embedded.
 3. If the channel is a kids app: the owner writes the COPPA policy and the product scope first. A store project would be new work, not a silent edit of these generators.
 4. Keep shipping on `fix/launch-2027`. Fetch and rebase onto the remote branch before every push. If a draft PR for this branch already exists, push to it. Do not open a second PR. Do not merge.

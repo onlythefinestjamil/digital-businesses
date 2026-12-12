@@ -161,6 +161,20 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_decision_aids_do_not_add_a_license(self):
+        docs = ROOT / "docs"
+        for name in (
+            "README.md",
+            "license-options.md",
+            "coppa-kids-privacy-checklist.md",
+            "print-vs-app.md",
+            "printer-spec-questionnaire.md",
+        ):
+            text = (docs / name).read_text(encoding="utf-8")
+            self.assertGreater(len(text), 200, name)
+        self.assertFalse((ROOT / "LICENSE").exists())
+        self.assertIn("does not pick", (docs / "license-options.md").read_text(encoding="utf-8"))
+
     def test_early_sprint_is_archived_and_kept(self):
         folder = ROOT / "Coloring_Books" / "Milo_the_Axolotl"
         note = (folder / "ARCHIVED.md").read_text(encoding="utf-8").lower()
