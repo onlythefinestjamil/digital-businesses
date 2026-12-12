@@ -26,9 +26,13 @@ jobs:
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
+          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
       - name: Unit checks
         run: python3 -m unittest discover -s tests -v
       - name: PDF smoke
         run: |
           python3 -m pip install -r requirements.txt
           python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
+          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-proof.pdf --bleed 0.125 --marks

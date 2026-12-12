@@ -170,6 +170,36 @@ class LaunchChecks(unittest.TestCase):
         for n in range(1, 37):
             self.assertTrue((ROOT / "Milo_Prototype" / "pages" / f"page_{n:02d}.svg").is_file())
 
+    def test_print_geometry_defaults_match_the_letter_pdf(self):
+        mod = load_module("make_pdf_geo", V3_DIR / "make_pdf.py")
+        geo = mod.page_geometry()
+        self.assertEqual(geo["media"], (612.0, 792.0))
+        self.assertEqual(geo["trim"], (0.0, 0.0, 612.0, 792.0))
+        self.assertEqual(geo["bleed"], (0.0, 0.0, 612.0, 792.0))
+        self.assertEqual(geo["gutter"], 0.0)
+        x, y, _scale, width, height = mod.content_placement(1, 2550, 3300, geo)
+        self.assertEqual((x, y, width, height), (0.0, 0.0, 612.0, 792.0))
+        proof = mod.page_geometry(bleed=0.125, gutter=0.5, marks=True)
+        self.assertGreater(proof["media"][0], 612.0)
+        self.assertGreater(proof["media"][1], 792.0)
+        self.assertEqual(proof["gutter"], 36.0)
+        odd = mod.content_placement(1, 2550, 3300, proof)
+        even = mod.content_placement(2, 2550, 3300, proof)
+        self.assertGreater(odd[0], proof["trim"][0])
+        self.assertEqual(even[0], proof["trim"][0])
+
+    def test_preflight_accepts_the_v3_interior(self):
+        pre = load_module("preflight", V3_DIR / "preflight.py")
+        svg = pre.check_svgs(V3_DIR / "pages_v3")
+        self.assertEqual(svg["errors"], [])
+        self.assertEqual(svg["pages"], 37)
+        self.assertIn(2.0, svg["stroke_pt"])
+        pdf = pre.check_pdf(V3_DIR / "Milo_Coloring_Book_v3_FULL.pdf")
+        self.assertEqual(pdf["errors"], [])
+        self.assertEqual(pdf["pages"], 37)
+        self.assertFalse(pdf["fonts_embedded"])
+        self.assertTrue(any("not embedded" in warning for warning in pdf["warnings"]))
+
     def test_pdf_build_refuses_a_missing_page(self):
         mod = load_module("make_pdf", V3_DIR / "make_pdf.py")
         with tempfile.TemporaryDirectory() as tmp:

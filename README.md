@@ -46,6 +46,15 @@ python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
 
 The script writes `Coloring_Books/Milo_36_Page_Prototype/Milo_Coloring_Book_v3_FULL.pdf`. It exits with an error and does not write the PDF if any of the 37 pages is missing or fails to parse.
 
+That default is US Letter with no bleed and no gutter. A layout proof is separate and is not the file above:
+
+```bash
+python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf
+python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
+```
+
+The proof leaves the artwork on the trim. It does not paint into the bleed. Trim, bleed, and gutter are still an owner choice. See `HANDOFF.md`.
+
 ## Test
 
 There is no TypeScript project and no ESLint config. Checks:
@@ -58,6 +67,7 @@ node --check Milo_Prototype/build_prototype.js
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
+python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
 python3 -m unittest discover -s tests -v
 ```
 
