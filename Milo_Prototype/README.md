@@ -11,6 +11,6 @@ This folder contains the maximum verified local deliverable for the approved two
 - `Milo_QA_Checklist.md`: QA record and blockers
 - `Milo_Character_Asset_Register.csv`: rights/source register
 - `review/Milo_36_Page_Contact_Sheet.svg`: source preview/contact sheet
-- `generate_prototype.js`, `complete_pages.js`: local generation scripts
+- `build_prototype.js`: writes pages 1–36 and the contact sheet. `generate_prototype.js` writes all 36 pages (pages 34–36 come from `complete_pages.js`, which it loads). `complete_pages.js` can still be run on its own to rewrite 34–36.
 
 No accounts, publishing, purchases, licenses, outreach, or external communications were used.

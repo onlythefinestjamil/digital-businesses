@@ -1,0 +1,41 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # v7 actions run on Node 24. v4/v5 still declare Node 20, which
+      # GitHub now warns about. The node-version below is the project runtime.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Syntax
+        run: make syntax
+      - name: Unit checks
+        run: make test
+      - name: PDF smoke
+        run: |
+          python3 -m pip install --require-hashes -r requirements.lock
+          python3 -m pip install pip-audit==2.10.1
+          python3 -m pip_audit -r requirements.lock --disable-pip
+          make build
+          make preflight
+          make interiors
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          make proof
+          make build-4pt
+          make proof-4pt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: milo-page-review
+          path: Coloring_Books/Milo_36_Page_Prototype/proof/
+          if-no-files-found: error

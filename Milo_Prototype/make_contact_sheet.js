@@ -1,1 +1,22 @@
-const fs=require('fs'),path=require('path');const dir=path.join(__dirname,'pages'),out=path.join(__dirname,'review','Milo_36_Page_Contact_Sheet.svg');const files=fs.readdirSync(dir).filter(f=>/^page_\d\d\.svg$/.test(f)).sort();const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');const g=files.map((f,i)=>`<g transform="translate(${(i%6)*190},${Math.floor(i/6)*255})"><rect x="5" y="5" width="180" height="235" fill="white" stroke="black" stroke-width="2"/><text x="10" y="22" font-family="Arial" font-size="10">${i+1}. ${esc(f)}</text><rect x="15" y="30" width="160" height="190" fill="none" stroke="#777"/><text x="95" y="130" text-anchor="middle" font-family="Arial" font-size="13">SVG PAGE</text></g>`).join('');fs.writeFileSync(out,`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1550" viewBox="0 0 1200 1550"><rect width="1200" height="1550" fill="#eee"/><text x="30" y="35" font-family="Arial" font-size="24" font-weight="bold">Milo the Axolotl — 36-page interior contact sheet (source preview)</text><g transform="translate(15,55)">${g}</g></svg>`);console.log('contact_sheet_pages',files.length);
+const fs = require('fs');
+const path = require('path');
+const dir = path.join(__dirname, 'pages');
+const out = path.join(__dirname, 'review', 'Milo_36_Page_Contact_Sheet.svg');
+const files = fs.readdirSync(dir).filter((f) => /^page_\d\d\.svg$/.test(f)).sort();
+const cols = 6;
+const cellW = 180;
+const cellH = 230;
+const sheetW = cols * (cellW + 16) + 32;
+const rows = Math.ceil(files.length / cols) || 1;
+const sheetH = rows * (cellH + 16) + 70;
+const cells = files.map((f, i) => {
+  const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+  const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const x = 16 + (i % cols) * (cellW + 16);
+  const y = 56 + Math.floor(i / cols) * (cellH + 16);
+  return `<g transform="translate(${x},${y})"><rect width="${cellW}" height="${cellH}" fill="white" stroke="black" stroke-width="2"/><text x="6" y="14" font-family="Arial" font-size="10">${i + 1}. ${f}</text><svg x="8" y="20" width="${cellW - 16}" height="${cellH - 28}" viewBox="0 0 850 1100">${inner}</svg></g>`;
+}).join('');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sheetW}" height="${sheetH}" viewBox="0 0 ${sheetW} ${sheetH}"><rect width="${sheetW}" height="${sheetH}" fill="#eee"/><text x="16" y="32" font-family="Arial" font-size="20" font-weight="bold">Milo the Axolotl — 36-page interior contact sheet</text>${cells}</svg>`;
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, svg);
+console.log('contact_sheet_pages', files.length);

@@ -1,0 +1,5 @@
+# PDF build only. The SVG generators use the Python and Node standard libraries.
+# Direct pins. The full tree, with hashes, is requirements.lock.
+# Regenerate the lock with: pip-compile --generate-hashes -o requirements.lock requirements.txt
+svglib==2.5.0
+reportlab==5.1.3
