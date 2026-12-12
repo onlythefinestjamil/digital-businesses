@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 11 tests, pass |
+| `python3 -m unittest discover -s tests -v` | 12 tests, pass. Includes the 0.5in safe-margin check on every v1, v2, and v3 page. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.txt --disable-pip --no-deps` | No known vulnerabilities for the two direct pins. Transitive deps are not hash-locked. |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -86,6 +86,12 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 - Added `tests/test_launch_checks.py`, `.github/workflows/check.yml`, root `README.md`, `.gitignore`, `.env.example`, and `Milo_v3_Activity_Answer_Key.md`.
 - Manifest now says 4 rows are drawn and 32 are pending, and points at v3.
 
+### Margin pass
+
+- v2 seaweed roots, the v2 trace, and the v2 draw boxes no longer sit on the 0.5in line. v3 waves, edge seaweed, edge starfish, the trace, and the draw boxes were inset the same way. v1 pages 5, 13, 16, and 29 were the only v1 pages whose ink crossed the margin; those four drawings moved inward.
+- `tests/svg_bounds.py` measures stroked ink (not text) and `test_art_stays_inside_the_half_inch_margin_on_every_page` covers all 109 numbered pages (36 v1, 36 v2, 37 v3).
+- The v3 PDF was rebuilt from the inset pages (still 37 pages, letter size, no bleed).
+
 ## Launch blockers
 
 ### P0 — must fix before a 2027 launch
@@ -99,7 +105,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 ### P1 — should fix
 
 1. Early sprint: 32 of 36 manifest rows are still pending. The review sheet only shows the 5 files that exist. v3 supersedes that folder, but the folder is easy to mistake for the book.
-2. v2 seaweed and similar floor drawings still root on the margin. v2 is the previous draft. Its maze, trace weight, flower stems, page numbers, and stroke were fixed. A full v2 footer pass was not done.
+2. v2 seaweed and similar floor drawings used to root on the margin. Fixed. v1, v2, and v3 page art now stays inside the 0.5in safe box, including the stroke. `tests/svg_bounds.py` enforces that on every numbered page. Text (titles, instructions, page numbers) is not part of that ink check. Contact sheets are previews, not pages. The early sprint sketches are not letter-size interiors and are not in that test.
 3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
 4. Activity art is structurally fixed and still visually plain (large empty areas, simple maze). An illustrator pass is separate from the bug fixes.
 5. Dependency audit covers the two direct pins only. There is no hashed lock of transitive packages.

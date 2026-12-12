@@ -11,9 +11,10 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from tests.svg_bounds import ink_violations
+
 ROOT = Path(__file__).resolve().parents[1]
 V3_DIR = ROOT / "Coloring_Books" / "Milo_36_Page_Prototype"
-SVG_NS = "http://www.w3.org/2000/svg"
 
 
 def load_module(name, path):
@@ -23,35 +24,17 @@ def load_module(name, path):
     return module
 
 
-def local(tag):
-    return tag.split("}")[-1]
-
-
-def geometry_ys(svg_path):
-    """Y positions of drawn geometry. Text baselines and the page rect are skipped."""
-    tree = ET.parse(svg_path)
-    ys = []
-    for el in tree.iter():
-        kind = local(el.tag)
-        if kind == "text":
-            continue
-        if kind == "rect":
-            width = float(el.get("width", 0))
-            height = float(el.get("height", 0))
-            if width >= 2550 and height >= 3300:
-                continue
-            ys.append(float(el.get("y", 0)) + height)
-        elif kind == "line":
-            ys.append(float(el.get("y1", 0)))
-            ys.append(float(el.get("y2", 0)))
-        elif kind == "circle":
-            ys.append(float(el.get("cy", 0)) + float(el.get("r", 0)))
-        elif kind == "ellipse":
-            ys.append(float(el.get("cy", 0)) + float(el.get("ry", 0)))
-        elif kind == "path":
-            nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", el.get("d", ""))]
-            ys.extend(n for n in nums if n > 2550)
-    return ys
+def page_svgs():
+    """Numbered interior pages for v1, v2, and v3. Contact sheets are previews."""
+    roots = [
+        ROOT / "Milo_Prototype" / "pages",
+        V3_DIR / "pages_v2",
+        V3_DIR / "pages_v3",
+    ]
+    files = []
+    for folder in roots:
+        files.extend(sorted(folder.glob("page_*.svg")))
+    return files
 
 
 class LaunchChecks(unittest.TestCase):
@@ -117,10 +100,35 @@ class LaunchChecks(unittest.TestCase):
         end = (2045.0, 2290.0)
         self.assertTrue(any(crosses(start, end, (x1, y1), (x2, y2)) for x1, y1, x2, y2 in segments))
 
-    def test_v3_art_stays_inside_the_half_inch_margin(self):
-        for path in sorted((V3_DIR / "pages_v3").glob("page_*.svg")):
-            too_low = [y for y in geometry_ys(path) if y > 3150]
-            self.assertEqual(too_low, [], f"{path.name} crosses the trim margin: {too_low[:6]}")
+    def test_art_stays_inside_the_half_inch_margin_on_every_page(self):
+        pages = page_svgs()
+        self.assertGreaterEqual(len(pages), 36 + 36 + 37)
+        for path in pages:
+            root = ET.parse(path).getroot()
+            outside, box = ink_violations(root)
+            self.assertEqual(
+                outside,
+                [],
+                f"{path.relative_to(ROOT)} leaves the 0.5in safe box {tuple(round(n, 1) for n in box)}: {outside}",
+            )
+
+    def test_margin_checker_flags_ink_on_the_trim(self):
+        unsafe = ET.fromstring(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300" viewBox="0 0 2550 3300">'
+            '<rect width="2550" height="3300" fill="white"/>'
+            '<circle cx="80" cy="1650" r="40" fill="none" stroke="#111" stroke-width="8"/>'
+            "</svg>"
+        )
+        outside, _box = ink_violations(unsafe)
+        self.assertTrue(outside)
+        safe = ET.fromstring(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300" viewBox="0 0 2550 3300">'
+            '<rect width="2550" height="3300" fill="white"/>'
+            '<circle cx="400" cy="1650" r="40" fill="none" stroke="#111" stroke-width="8"/>'
+            "</svg>"
+        )
+        outside, _box = ink_violations(safe)
+        self.assertEqual(outside, [])
 
     def test_v3_text_is_escaped(self):
         mod = load_module("generate_v3d", V3_DIR / "generate_v3.py")

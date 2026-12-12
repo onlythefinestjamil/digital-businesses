@@ -24,6 +24,31 @@ SC = "#1a1a1a"
 # Lowest y for floor art. The instruction baseline is H - MARGIN - 60 (3090).
 ART_BOTTOM = H - MARGIN - 180  # 2970
 
+def fit_center(cx, cy, half_w, half_up, half_down=None):
+    """Shift a page-level anchor so the stroked shape stays inside 0.5in.
+
+    Anchors that already fit are returned unchanged, so a safe page
+    regenerates byte-for-byte. Shapes wider than the safe area are left
+    in place and the margin test reports them.
+    """
+    if half_down is None:
+        half_down = half_up
+    pad = SW / 2 + 1.5
+    lo_x = MARGIN + pad + half_w
+    hi_x = W - MARGIN - pad - half_w
+    lo_y = MARGIN + pad + half_up
+    hi_y = H - MARGIN - pad - half_down
+    nx, ny = cx, cy
+    if lo_x <= hi_x:
+        nx = min(max(cx, lo_x), hi_x)
+    if lo_y <= hi_y:
+        ny = min(max(cy, lo_y), hi_y)
+    if abs(nx - cx) >= 0.05:
+        cx = round(nx, 1)
+    if abs(ny - cy) >= 0.05:
+        cy = round(ny, 1)
+    return cx, cy
+
 def g(transform=""):
     return f'<g transform="{transform}">' if transform else '<g>'
 
@@ -59,6 +84,15 @@ def text(x, y, t, size=28):
 def milo_full(cx, cy, scale=1.0, rotation=0):
     """Milo with lots of internal detail — gills, segments, spots."""
     r = 140 * scale
+    # Gill tips reach 1.6r sideways; the tail reaches 2.8r below the anchor.
+    reach_x = r * 1.65 + SW
+    reach_up = r * 1.7 + SW
+    reach_down = r * 2.85 + SW
+    if rotation:
+        big = max(reach_x, reach_up, reach_down)
+        cx, cy = fit_center(cx, cy, big, big, big)
+    else:
+        cx, cy = fit_center(cx, cy, reach_x, reach_up, reach_down)
     s = g(f"translate({cx},{cy}) rotate({rotation})")
     
     # Head
@@ -201,6 +235,7 @@ def bloop_droplet(cx, cy, scale=1.0, rotation=0):
 
 def starfish(cx, cy, r, rotation=0):
     """5-pointed starfish with internal detail."""
+    cx, cy = fit_center(cx, cy, r + SW / 2, r + SW / 2)
     points = []
     for i in range(10):
         angle = rotation + i * math.pi / 5
@@ -228,6 +263,10 @@ def starfish(cx, cy, r, rotation=0):
 
 def seaweed(cx, base_y, height=500, wave_count=5, width=80):
     """Rich seaweed with leaves."""
+    # Stem swings ±50. Leaves sit 40px off the stem with rx=50, and ry=25
+    # hangs below the base. Keep that whole plant inside the margin.
+    reach_x = max(width / 2, 50 + 40 + 50) + SW / 2 + 2
+    cx, base_y = fit_center(cx, base_y, reach_x, height + 25 + SW / 2, 25 + SW / 2)
     s = ''
     # Main stem — wavy
     points = []
@@ -354,10 +393,17 @@ def sun(cx, cy, r=200):
 
 def wave_line(x_start, y, length, amplitude=30, waves=4):
     """Wavy water line."""
+    pad = SW / 2 + 1.5
+    x0 = max(float(x_start), MARGIN + pad)
+    x1 = min(float(x_start) + length, W - MARGIN - pad)
+    length = x1 - x0
+    if length <= 0:
+        return ""
+    y = min(max(float(y), MARGIN + pad + amplitude), H - MARGIN - pad - amplitude)
     points = []
     for i in range(waves * 4 + 1):
         t = i / (waves * 4)
-        x = x_start + t * length
+        x = x0 + t * length
         y_val = y + math.sin(t * math.pi * waves) * amplitude
         points.append((x, y_val))
     d = "M " + " L ".join(f"{p[0]:.0f} {p[1]:.0f}" for p in points)
@@ -540,7 +586,12 @@ def p10():
 def p11():
     """Trace Milo's path — dotted line activity."""
     s = header("TRACE MILO'S PATH")
-    s += pth(f"M {MARGIN} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W-MARGIN} {H//2}", sw=SW, dash=DASH)
+    trace_pad = SW / 2 + 2
+    s += pth(
+        f"M {MARGIN + trace_pad} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W - MARGIN - trace_pad} {H//2}",
+        sw=SW,
+        dash=DASH,
+    )
     s += milo_full(MARGIN + 80, H//2, 0.7)
     s += starfish(W - MARGIN - 80, H//2, 100, 0)
     # Stars along the path
@@ -742,9 +793,10 @@ def p22():
     s += milo_full(W//2, H//3, 1.0)
     box_top = 2 * H // 3
     box_h = ART_BOTTOM - box_top
-    s += rect(MARGIN, box_top, W - 2 * MARGIN, box_h)
+    frame = SW / 2 + 2
+    s += rect(MARGIN + frame, box_top, W - 2 * (MARGIN + frame), box_h)
     # Dotted box for drawing. The old solid box ran through the instruction line.
-    s += rect(MARGIN + 30, box_top + 30, W - 2 * MARGIN - 60, box_h - 60, sw=GUIDE, dash=DASH)
+    s += rect(MARGIN + frame + 30, box_top + 30, W - 2 * (MARGIN + frame) - 60, box_h - 60, sw=GUIDE, dash=DASH)
     s += bubbles(W//4, H//3, 4, 100)
     s += bubbles(3*W//4, H//3, 4, 100)
     s += instr("Draw Tula and Bloop in the box!")
@@ -1009,7 +1061,8 @@ def p36():
     s += milo_full(W//2, H//4, 0.8)
     box_top = H // 2
     box_h = ART_BOTTOM - box_top
-    s += rect(MARGIN, box_top, W - 2 * MARGIN, box_h)
+    frame = SW / 2 + 2
+    s += rect(MARGIN + frame, box_top, W - 2 * (MARGIN + frame), box_h)
     s += starfish(MARGIN+100, 3*H//4, 60, 0)
     s += starfish(W-MARGIN-100, 3*H//4, 50, 0.3)
     s += seaweed(MARGIN+80, H-380, 200)

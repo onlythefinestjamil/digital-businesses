@@ -29,6 +29,29 @@ def pt(points):
 STROKE_WIDTH = pt(2)
 STROKE_COLOR = "#1a1a1a"
 
+def fit_center(cx, cy, half_w, half_up, half_down=None):
+    """Shift a page-level anchor so the stroked shape stays inside 0.5in.
+
+    Anchors that already fit are returned unchanged.
+    """
+    if half_down is None:
+        half_down = half_up
+    pad = STROKE_WIDTH / 2 + 1.5
+    lo_x = MARGIN + pad + half_w
+    hi_x = W - MARGIN - pad - half_w
+    lo_y = MARGIN + pad + half_up
+    hi_y = H - MARGIN - pad - half_down
+    nx, ny = cx, cy
+    if lo_x <= hi_x:
+        nx = min(max(cx, lo_x), hi_x)
+    if lo_y <= hi_y:
+        ny = min(max(cy, lo_y), hi_y)
+    if abs(nx - cx) >= 0.05:
+        cx = round(nx, 1)
+    if abs(ny - cy) >= 0.05:
+        cy = round(ny, 1)
+    return cx, cy
+
 # ============================================================
 # MASTER CHARACTER ASSETS — fixed SVG path sets for continuity
 # ============================================================
@@ -73,6 +96,15 @@ def milo_body(cx, cy, scale=1.0, rotation=0):
 
 def milo_full(cx, cy, scale=1.0, rotation=0):
     """Complete Milo — head + body combined."""
+    # Head gills reach 1.5 * 120px sideways. The tail reaches 2.5 * 100px below.
+    reach_x = 180 * scale + STROKE_WIDTH
+    reach_up = 232 * scale + STROKE_WIDTH
+    reach_down = 250 * scale + STROKE_WIDTH
+    if rotation:
+        big = max(reach_x, reach_up, reach_down)
+        cx, cy = fit_center(cx, cy, big, big, big)
+    else:
+        cx, cy = fit_center(cx, cy, reach_x, reach_up, reach_down)
     return milo_head(cx, cy - 130 * scale, scale, rotation) + milo_body(cx, cy, scale, rotation)
 
 def tula_snail(cx, cy, scale=1.0, rotation=0):
@@ -124,7 +156,8 @@ def water_bubbles(cx, cy, count=5, spread=300):
     return s
 
 def seaweed(cx, cy, height=400, wave_count=4):
-    """Wavy seaweed plant."""
+    """Wavy seaweed plant. The root sits above the 0.5in margin, not on it."""
+    cx, cy = fit_center(cx, cy, 40 + STROKE_WIDTH / 2, height + STROKE_WIDTH / 2, STROKE_WIDTH / 2)
     s = '<path d="'
     points = []
     for i in range(wave_count + 1):
@@ -144,6 +177,7 @@ def large_circle(cx, cy, r):
 
 def star_fish(cx, cy, r, rotation=0):
     """Starfish — 5-pointed star."""
+    cx, cy = fit_center(cx, cy, r + STROKE_WIDTH / 2, r + STROKE_WIDTH / 2)
     points = []
     for i in range(10):
         angle = rotation + i * math.pi / 5
@@ -327,7 +361,8 @@ def page_11():
     s = ''
     s += page_header("Trace Milo's Path")
     # Dotted line path
-    s += f'<path d="M {MARGIN} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W-MARGIN} {H//2}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" stroke-dasharray="48 32" />'
+    trace_pad = STROKE_WIDTH / 2 + 2
+    s += f'<path d="M {MARGIN + trace_pad} {H//2} Q {W//4} {H//3} {W//2} {H//2} T {W - MARGIN - trace_pad} {H//2}" fill="none" stroke="{STROKE_COLOR}" stroke-width="{STROKE_WIDTH}" stroke-dasharray="48 32" />'
     s += milo_full(MARGIN + 50, H//2, 0.6)
     s += star_fish(W - MARGIN - 50, H//2, 80, 0)
     s += instruction("Help Milo find his way! Trace the dotted line.")
@@ -482,7 +517,7 @@ def page_22():
     """Draw Milo's friends — creative page."""
     s = ''
     s += page_header("Draw Milo's Friends!")
-    s += f'<rect x="{MARGIN}" y="{H//2}" width="{W-2*MARGIN}" height="{H//2-MARGIN-100}" fill="none" stroke="{STROKE_COLOR}" stroke-width="2" stroke-dasharray="20 20" />'
+    s += f'<rect x="{MARGIN + 4}" y="{H//2}" width="{W - 2 * MARGIN - 8}" height="{H//2 - MARGIN - 100}" fill="none" stroke="{STROKE_COLOR}" stroke-width="2" stroke-dasharray="20 20" />'
     s += milo_full(W//2, H//3, 0.8)
     s += instruction("Draw Tula and Bloop in the box below!")
     s += page_number(22)
@@ -693,7 +728,7 @@ def page_36():
     s = ''
     s += page_header("Draw Your Own Adventure!")
     s += milo_full(W//2, H//3, 0.8)
-    s += f'<rect x="{MARGIN}" y="{2*H//3}" width="{W-2*MARGIN}" height="{H//3-MARGIN}" fill="none" stroke="{STROKE_COLOR}" stroke-width="2" stroke-dasharray="20 20" />'
+    s += f'<rect x="{MARGIN + 4}" y="{2*H//3}" width="{W - 2 * MARGIN - 8}" height="{H//3 - MARGIN - 8}" fill="none" stroke="{STROKE_COLOR}" stroke-width="2" stroke-dasharray="20 20" />'
     s += instruction("Draw your own underwater adventure with Milo!")
     s += page_number(36)
     return svg_wrapper(s, 36)
