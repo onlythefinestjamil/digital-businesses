@@ -161,6 +161,37 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_region_check_flags_a_leak_and_a_thin_opening(self):
+        mod = load_module("milo_regions", V3_DIR / "regions.py")
+        leak = ET.fromstring(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300">'
+            '<path d="M 200 200 L 800 200 L 800 700 L 200 700 L 206 206" '
+            'fill="none" stroke="#111" stroke-width="8.33"/>'
+            "</svg>"
+        )
+        self.assertTrue(any("open outline" in item for item in mod.region_problems(leak)))
+        smile = ET.fromstring(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300">'
+            '<path d="M 200 200 Q 260 280 320 200" fill="none" stroke="#111" stroke-width="8.33"/>'
+            "</svg>"
+        )
+        self.assertEqual(mod.region_problems(smile), [])
+        thin = ET.fromstring(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300">'
+            '<rect x="200" y="200" width="500" height="20" fill="none" stroke="#111" stroke-width="8.33"/>'
+            "</svg>"
+        )
+        self.assertTrue(any("opening" in item for item in mod.region_problems(thin)))
+        for path in sorted((V3_DIR / "pages_v3").glob("page_*.svg")):
+            problems = mod.region_problems(ET.parse(path).getroot())
+            self.assertEqual(problems, [], path.name)
+        gen = load_module("generate_v3_regions", V3_DIR / "generate_v3.py")
+        with tempfile.TemporaryDirectory() as dest:
+            gen.write_pages(dest, 4)
+            for path in sorted(Path(dest).glob("page_*.svg")):
+                problems = mod.region_problems(ET.parse(path).getroot())
+                self.assertEqual(problems, [], path.name)
+
     def test_optional_4pt_interior_keeps_gills_apart_and_2pt_is_the_book(self):
         mod = load_module("generate_v3_4pt", V3_DIR / "generate_v3.py")
         book = (V3_DIR / "pages_v3" / "page_02.svg").read_text(encoding="utf-8")

@@ -22,6 +22,8 @@ GUIDE = pt(1.5)     # dotted activity guides
 # Inner marks: pupils, highlights, spots. 1pt is the lightest stroke
 # preflight accepts. The old value was 3 canvas units, about 0.72pt.
 INNER = pt(1)
+# Clear paper a crayon can enter at ages 4-6. 0.20 inch at 300 DPI.
+MIN_REGION = 0.20 * DPI
 DASH = "48 32"
 SC = "#1a1a1a"
 # Lowest y for floor art. The instruction baseline is H - MARGIN - 60 (3090).
@@ -95,9 +97,35 @@ def text(x, y, t, size=28):
 # RICH CHARACTER ASSETS — many internal shapes for coloring
 # ============================================================
 
+def _segment_ys(start, stop):
+    """Y positions whose clear gap stays at least MIN_REGION."""
+    span = stop - start
+    step = MIN_REGION + SW + 1
+    if span < step:
+        return [(start + stop) / 2]
+    count = min(4, int(span / step) + 1)
+    while count > 1 and span / (count - 1) < step:
+        count -= 1
+    if count <= 1:
+        return [(start + stop) / 2]
+    step = span / (count - 1)
+    return [start + i * step for i in range(count)]
+
+
+def _ring_radii(outer):
+    """Concentric radii with a colorable band between each pair."""
+    step = MIN_REGION + SW + 1
+    radii = []
+    radius = outer
+    while radius >= step * 0.45:
+        radii.append(radius)
+        radius -= step
+    return radii or [outer]
+
+
 def _wide_gills(r):
     """Three lobes a side, spaced so a 4pt stroke still leaves paper between them."""
-    lobe_ry = max(16.0, r * 0.11)
+    lobe_ry = max((MIN_REGION + SW) / 2, r * 0.11)
     spacing = lobe_ry * 2 + SW + pt(8)
     s = ""
     for side in (-1, 1):
@@ -116,7 +144,7 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
     """Milo with lots of internal detail — gills, segments, spots."""
     r = 140 * scale
     # Gill tips reach 1.6r sideways; the tail reaches 2.8r below the anchor.
-    reach_x = r * 1.65 + SW
+    reach_x = r * (1.8 if SW >= pt(3.5) else 1.65) + SW
     reach_up = r * 1.7 + SW
     reach_down = r * 2.85 + SW
     if rotation:
@@ -137,13 +165,7 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
             gy_val = gy * r * 0.3
             # Left gill — main branch
             s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
-            # Left gill sub-branches
-            s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
-            s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
-            # Right gill
             s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
-            s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
-            s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
     
     # Eyes — big circles with inner pupils
     s += circle(-r*0.35, -r*0.95, 25*scale)
@@ -157,11 +179,9 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
     # Body — elongated with segments
     s += ellipse(0, r*0.3, r*0.7, r*1.3)
     
-    # Body segments — horizontal lines
-    for i in range(4):
-        sy = r*0.3 - r*0.6 + i * r*0.35
-        w = r*0.6 - i * r*0.05
-        s += line(-w, sy, w, sy)
+    # Body segments — horizontal lines, far enough apart to color between
+    for sy in _segment_ys(-r * 0.3, r * 0.75):
+        s += line(-r * 0.55, sy, r * 0.55, sy)
     
     # Spots on body — circles for coloring
     s += circle(-r*0.25, r*0.2, r*0.1)
@@ -172,19 +192,17 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
     # Tail fin — large fan shape
     s += pth(f"M 0 {r*1.4} Q {r*0.8} {r*2.0} {r*0.5} {r*2.6} L {r*0.3} {r*2.4} Q {r*0.2} {r*2.8} 0 {r*2.6} Q {-r*0.2} {r*2.8} {-r*0.3} {r*2.4} L {-r*0.5} {r*2.6} Q {-r*0.8} {r*2.0} 0 {r*1.4} Z")
     
-    # Tail fin lines
-    s += line(0, r*1.6, r*0.4, r*2.3)
-    s += line(0, r*1.6, r*0.2, r*2.4)
-    s += line(0, r*1.6, -r*0.2, r*2.4)
-    s += line(0, r*1.6, -r*0.4, r*2.3)
+    # Tail rays. Two rays, wide enough that the channel between them colors.
+    s += line(0, r*1.6, r*0.7, r*2.55)
+    s += line(0, r*1.6, -r*0.7, r*2.55)
     
     # Little arms — with detail
     s += pth(f"M {-r*0.5} {r*0.2} Q {-r*0.9} {r*0.5} {-r*0.8} {r*0.9} L {-r*0.6} {r*0.8} Q {-r*0.7} {r*0.5} {-r*0.4} {r*0.3} Z")
     s += pth(f"M {r*0.5} {r*0.2} Q {r*0.9} {r*0.5} {r*0.8} {r*0.9} L {r*0.6} {r*0.8} Q {r*0.7} {r*0.5} {r*0.4} {r*0.3} Z")
     
-    # Little legs
-    s += pth(f"M {-r*0.3} {r*1.1} Q {-r*0.6} {r*1.4} {-r*0.5} {r*1.7} L {-r*0.3} {r*1.6} Z")
-    s += pth(f"M {r*0.3} {r*1.1} Q {r*0.6} {r*1.4} {r*0.5} {r*1.7} L {r*0.3} {r*1.6} Z")
+    # Little legs. The foot is wide enough to color when the leg is long.
+    s += pth(f"M {-r*0.25} {r*1.05} Q {-r*0.85} {r*1.45} {-r*0.6} {r*1.8} L {-r*0.18} {r*1.6} Z")
+    s += pth(f"M {r*0.25} {r*1.05} Q {r*0.85} {r*1.45} {r*0.6} {r*1.8} L {r*0.18} {r*1.6} Z")
     
     s += eg()
     return s
@@ -194,12 +212,9 @@ def tula_snail(cx, cy, scale=1.0, rotation=0):
     r = 90 * scale
     s = g(f"translate({cx},{cy}) rotate({rotation})")
     
-    # Shell — spiral with multiple rings
-    s += circle(0, 0, r)
-    s += circle(0, 0, r*0.75)
-    s += circle(0, 0, r*0.5)
-    s += circle(0, 0, r*0.3)
-    s += circle(0, 0, r*0.15)
+    # Shell rings. Each band is wide enough to color.
+    for radius in _ring_radii(r):
+        s += circle(0, 0, radius)
     
     # Shell spiral line
     s += pth(f"M {r*0.15} 0 Q {r*0.5} {r*0.3} {r*0.7} {r*0.2} Q {r*0.9} 0 {r*0.7} {-r*0.2} Q {r*0.3} {-r*0.4} 0 {-r*0.3} Q {-r*0.4} {-r*0.2} {-r*0.5} {0}")
@@ -213,19 +228,16 @@ def tula_snail(cx, cy, scale=1.0, rotation=0):
     s += pth(f"M {-r*0.8} {r*0.6} Q {-r*1.6} {r*1.0} {-r*2.0} {r*1.5} Q {-r*2.2} {r*1.8} {-r*1.8} {r*2.0} L {-r*0.5} {r*1.5} L {r*0.5} {r*1.5} Q {r*0.8} {r*1.2} {r*0.3} {r*0.9} Z")
     
     # Body segments
-    s += line(-r*1.2, r*1.3, -r*0.3, r*1.3)
-    s += line(-r*1.5, r*1.6, -r*0.4, r*1.6)
-    s += line(-r*1.8, r*1.9, -r*0.5, r*1.9)
+    for i, sy in enumerate(_segment_ys(r * 1.3, r * 1.9)):
+        s += line(-r * (1.2 + 0.25 * i), sy, -r * (0.3 + 0.08 * i), sy)
     
-    # Eye stalks
-    s += line(-r*1.2, r*1.0, -r*1.5, r*0.2)
-    s += line(-r*0.9, r*1.0, -r*1.2, r*0.2)
-    s += circle(-r*1.5, r*0.2, 14*scale)
-    s += circle(-r*1.2, r*0.2, 14*scale)
-    
-    # Antennae detail
-    s += line(-r*1.5, r*0.2, -r*1.8, -r*0.2)
-    s += line(-r*1.2, r*0.2, -r*1.0, -r*0.1)
+    # Eye stalks. Spread so the channel between them stays colorable.
+    s += line(-r*1.5, r*1.0, -r*1.95, r*0.15)
+    s += line(-r*0.65, r*1.0, -r*0.95, r*0.4)
+    s += circle(-r*1.95, r*0.15, 14*scale)
+    s += circle(-r*0.95, r*0.4, 14*scale)
+    s += line(-r*1.95, r*0.15, -r*2.25, -r*0.25)
+    s += line(-r*0.95, r*0.4, -r*0.6, 0)
     
     # Smile
     s += pth(f"M {-r*0.8} {r*1.2} Q {-r*0.6} {r*1.4} {-r*0.4} {r*1.2}")
@@ -331,8 +343,9 @@ def coral(cx, cy, scale=1.0):
     """Coral with branches and details."""
     r = 100 * scale
     s = ''
-    # Base mound
-    s += ellipse(cx, cy + r*0.5, r*0.8, r*0.3)
+    # Base mound. The short side stays wide enough to color.
+    mound = max(r * 0.3, (MIN_REGION + SW) / 2)
+    s += ellipse(cx, cy + r*0.5, max(r * 0.8, mound + 8), mound)
     # Main branches
     s += pth(f"M {cx} {cy+r*0.3} L {cx} {cy-r*0.5}")
     s += pth(f"M {cx} {cy} L {cx-r*0.5} {cy-r*0.7}")
@@ -915,15 +928,16 @@ def p24():
     s = header("MILO'S TREASURE!")
     s += rect(W//2-250, H//2-100, 500, 300)
     s += pth(f"M {W//2-250} {H//2-100} Q {W//2} {H//2-350} {W//2+250} {H//2-100}")
-    s += rect(W//2-80, H//2-20, 160, 50)
-    s += rect(W//2-250, H//2+50, 500, 20)
-    # Treasure — gems
-    s += circle(W//2-120, H//2+80, 50)
-    s += circle(W//2-120, H//2+80, 25, sw=INNER)
-    s += circle(W//2+80, H//2+90, 45)
-    s += circle(W//2+80, H//2+90, 22, sw=INNER)
-    s += circle(W//2+20, H//2+130, 35)
-    s += circle(W//2+20, H//2+130, 15, sw=INNER)
+    band = MIN_REGION + SW + 4
+    s += rect(W//2-90, H//2-55, 180, band)
+    s += rect(W//2-250, H//2+30, 500, band)
+    # Treasure — gems, below the band
+    s += circle(W//2-120, H//2+155, 40)
+    s += circle(W//2-120, H//2+155, 18, sw=INNER)
+    s += circle(W//2+90, H//2+155, 40)
+    s += circle(W//2+90, H//2+155, 18, sw=INNER)
+    s += circle(W//2, H//2+160, 32)
+    s += circle(W//2, H//2+160, 14, sw=INNER)
     s += starfish(W//2-200, H//2+120, 40, 0)
     s += starfish(W//2+200, H//2+130, 35, 0.4)
     s += milo_full(W//2, H//4, 0.8)
@@ -1205,11 +1219,7 @@ def milo_with_shirt(cx, cy, scale=1.0, rotation=0):
         for gy in (-0.9, -0.6, -0.3):
             gy_val = gy * r * 0.3
             s += pth(f"M {-r*0.7} {gy_val - r*0.1} Q {-r*1.5} {gy_val - r*0.3} {-r*1.6} {gy_val - r*0.6} Q {-r*1.4} {gy_val - r*0.2} {-r*0.8} {gy_val} Z")
-            s += line(-r*1.3, gy_val - r*0.35, -r*1.6, gy_val - r*0.55)
-            s += line(-r*1.3, gy_val - r*0.3, -r*1.55, gy_val - r*0.4)
             s += pth(f"M {r*0.7} {gy_val - r*0.1} Q {r*1.5} {gy_val - r*0.3} {r*1.6} {gy_val - r*0.6} Q {r*1.4} {gy_val - r*0.2} {r*0.8} {gy_val} Z")
-            s += line(r*1.3, gy_val - r*0.35, r*1.6, gy_val - r*0.55)
-            s += line(r*1.3, gy_val - r*0.3, r*1.55, gy_val - r*0.4)
     # Eyes + smile
     s += circle(-r*0.35, -r*0.95, 25*scale)
     s += circle(r*0.35, -r*0.95, 25*scale)
@@ -1221,10 +1231,8 @@ def milo_with_shirt(cx, cy, scale=1.0, rotation=0):
     s += ellipse(0, r*0.3, r*0.7, r*1.3)
     # Tail fin
     s += pth(f"M 0 {r*1.4} Q {r*0.8} {r*2.0} {r*0.5} {r*2.6} L {r*0.3} {r*2.4} Q {r*0.2} {r*2.8} 0 {r*2.6} Q {-r*0.2} {r*2.8} {-r*0.3} {r*2.4} L {-r*0.5} {r*2.6} Q {-r*0.8} {r*2.0} 0 {r*1.4} Z")
-    s += line(0, r*1.6, r*0.4, r*2.3)
-    s += line(0, r*1.6, r*0.2, r*2.4)
-    s += line(0, r*1.6, -r*0.2, r*2.4)
-    s += line(0, r*1.6, -r*0.4, r*2.3)
+    s += line(0, r*1.6, r*0.7, r*2.55)
+    s += line(0, r*1.6, -r*0.7, r*2.55)
     # Little arms
     s += pth(f"M {-r*0.5} {r*0.2} Q {-r*0.9} {r*0.5} {-r*0.8} {r*0.9} L {-r*0.6} {r*0.8} Q {-r*0.7} {r*0.5} {-r*0.4} {r*0.3} Z")
     s += pth(f"M {r*0.5} {r*0.2} Q {r*0.9} {r*0.5} {r*0.8} {r*0.9} L {r*0.6} {r*0.8} Q {r*0.7} {r*0.5} {r*0.4} {r*0.3} Z")

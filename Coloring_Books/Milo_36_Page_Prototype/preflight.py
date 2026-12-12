@@ -24,6 +24,10 @@ if ROOT not in sys.path:
 
 from tests.svg_bounds import ink_violations, stroke_weights  # noqa: E402
 
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+from regions import region_problems  # noqa: E402
+
 
 def _make_pdf():
     import importlib.util
@@ -61,6 +65,8 @@ def check_svgs(pages_dir, total=TOTAL, max_outline_pt=2.5):
         outside, _box = ink_violations(root)
         if outside:
             errors.append(f"{os.path.basename(path)} art leaves the 0.5in safe area: {outside[:3]}")
+        for problem in region_problems(root):
+            errors.append(f"{os.path.basename(path)} {problem}")
         for weight in stroke_weights(root):
             weights.add(weight)
             # 1pt inner marks. The book outline is 2pt. A 4pt alternate may pass a higher cap.
