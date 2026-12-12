@@ -96,7 +96,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 
 - `make_pdf.py --trim 8.5x11 --bleed 0.125 --gutter 0.375 --marks` writes a proof. Omit every flag and the output is still `Milo_Coloring_Book_v3_FULL.pdf` at letter size. The example numbers are not a printer spec.
 - The proof puts the existing SVG on the trim. Bleed is blank. Marks sit outside the bleed in a 0.25in slug. Gutter is removed from the content width and kept on the spine side (left on odd pages, right on even pages).
-- `preflight.py` checks 37 pages, 2550×3300 SVG pages, ink inside 0.5in, strokes (error above 2.5pt or below 0.25pt; warning under 1.25pt), PDF page count, media box, and font embedding. Current strokes are 2pt outlines, 1.5pt guides, and 0.72pt inner marks. The PDF uses Helvetica and Helvetica-Bold and does not embed them.
+- `preflight.py` checks 37 pages, 2550×3300 SVG pages, ink inside 0.5in, strokes (error above 2.5pt or below 0.25pt; warning under 1.25pt), PDF page count, media box, and font embedding. A named font that is not embedded is an error. The letter PDF embeds Liberation Sans regular and bold (OFL, `fonts/liberation/`). Current strokes are 2pt outlines, 1.5pt guides, and 0.72pt inner marks.
 
 ### Decision drafts
 
@@ -108,7 +108,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 
 1. **No app to submit, if the target is the stores.** Verified: no bundle id, package name, version, build numbers, icons, splash, permission strings, EAS, privacy policy, `app.json`, or native project. Ages 4–6 means a kids app also needs a COPPA/Kids privacy policy before any account or data collection. There is no login, so Sign in with Apple and account deletion are not required yet. This stays open because building an app is a product decision. See Needs Jamil's OK.
 2. **A real 4–6pt preschool stroke needs new art.** Verified the bug: v2's comment said 4pt and the code used 4 canvas units (~0.96pt). On a 390px-wide phone that is about 0.6px and disappears. A render at 4pt (`stroke-width` ~16.7) fused the gill fronds into shapes a child cannot color. This pass sets 2pt, the heaviest weight that kept the fronds separate. 2pt is still thin on a phone at full-page fit (~1.2px). Do not bump the constant to 4pt without redrawing the characters.
-3. **Not print-ready.** Trim, bleed, and gutter are now parameters on `make_pdf.py`. The default is still the letter PDF: 8.5×11, bleed 0, gutter 0, no marks. `--bleed`, `--gutter`, and `--marks` write a proof that does not extend art into the bleed. `preflight.py` checks page count, page size, safe area, stroke weight, and whether fonts are embedded. The letter PDF names Helvetica and Helvetica-Bold and does not embed them. There is still no chosen printer spec, no paper test, and no human page-by-page visual QA.
+3. **Not print-ready.** Trim, bleed, and gutter are now parameters on `make_pdf.py`. The default is still the letter PDF: 8.5×11, bleed 0, gutter 0, no marks. `--bleed`, `--gutter`, and `--marks` write a proof that does not extend art into the bleed. `preflight.py` fails if a font is not embedded. The letter PDF embeds Liberation Sans. There is still no chosen printer spec, no paper test, and no human page-by-page visual QA.
 4. **No LICENSE.** The repo is public. Do not add a license without the owner.
 5. **Which interior ships is unconfirmed.** This pass treats v3 as current. v1, v2, and the early sprint are still in the tree and disagree with each other.
 
@@ -177,6 +177,6 @@ The generators did contain a hardcoded local Windows output path (a filesystem p
 ## Next steps
 
 1. Get the decisions above. Drafts that do not choose for you are in `docs/`. Do not start an app shell or a privacy policy until the channel is chosen.
-2. If the channel is print: Jamil picks trim, bleed, gutter, and paper. The proof command is `make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf` (those numbers are an example, not a decision). Then a human pass over all 37 v3 pages and a test print. Fonts are not embedded.
+2. If the channel is print: Jamil picks trim, bleed, gutter, and paper. The proof command is `make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf` (those numbers are an example, not a decision). Then a human pass over all 37 v3 pages and a test print. The PDF embeds Liberation Sans.
 3. If the channel is a kids app: the owner writes the COPPA policy and the product scope first. A store project would be new work, not a silent edit of these generators.
 4. Keep shipping on `fix/launch-2027`. Fetch and rebase onto the remote branch before every push. If a draft PR for this branch already exists, push to it. Do not open a second PR. Do not merge.

@@ -240,8 +240,9 @@ class LaunchChecks(unittest.TestCase):
         pdf = pre.check_pdf(V3_DIR / "Milo_Coloring_Book_v3_FULL.pdf")
         self.assertEqual(pdf["errors"], [])
         self.assertEqual(pdf["pages"], 37)
-        self.assertFalse(pdf["fonts_embedded"])
-        self.assertTrue(any("not embedded" in warning for warning in pdf["warnings"]))
+        self.assertTrue(pdf["fonts_embedded"])
+        self.assertTrue(pdf["fonts"])
+        self.assertFalse(any(name.split("+")[-1].startswith("Helvetica") for name in pdf["fonts"]))
 
     def test_pdf_build_refuses_a_missing_page(self):
         mod = load_module("make_pdf", V3_DIR / "make_pdf.py")

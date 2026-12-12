@@ -15,9 +15,12 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
 PAGES_DIR = os.path.join(HERE, "pages_v3")
 OUTPUT_PATH = os.path.join(HERE, "Milo_Coloring_Book_v3_FULL.pdf")
+FONT_DIR = os.path.join(REPO, "fonts", "liberation")
 TOTAL = 37
+_FONTS_READY = False
 LETTER = (8.5, 11.0)
 PT = 72.0
 
@@ -72,6 +75,35 @@ def content_placement(page_number, src_w, src_h, geo):
         x = trim_x
     y = trim_y + (trim_h - draw_h) / 2.0
     return x, y, scale, draw_w, draw_h
+
+
+def register_print_fonts():
+    """Map SVG Arial names onto embedded Liberation Sans (OFL).
+
+    svglib otherwise substitutes Helvetica, which is a base-14 font and
+    is not embedded. Liberation Sans is metric-compatible with Arial.
+    """
+    global _FONTS_READY
+    if _FONTS_READY:
+        return
+    from svglib.svglib import register_font
+
+    regular = os.path.join(FONT_DIR, "LiberationSans-Regular.ttf")
+    bold = os.path.join(FONT_DIR, "LiberationSans-Bold.ttf")
+    for path in (regular, bold):
+        if not os.path.isfile(path):
+            raise FileNotFoundError(path)
+    pairs = (
+        ("Arial", regular, "normal"),
+        ("Arial", bold, "bold"),
+        ("Arial Black", bold, "normal"),
+        ("Arial Black", bold, "bold"),
+    )
+    for family, path, weight in pairs:
+        name, ok = register_font(family, path, weight=weight)
+        if not ok or not name:
+            raise RuntimeError(f"could not register {family} {weight}")
+    _FONTS_READY = True
 
 
 def _draw_marks(canv, geo):
@@ -137,8 +169,13 @@ def build_pdf(
         from reportlab.lib.pagesizes import letter
         from reportlab.pdfgen import canvas
         from svglib.svglib import svg2rlg
+
+        register_print_fonts()
     except ImportError:
         print("PDF build needs the packages in requirements.txt", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, RuntimeError) as exc:
+        print(f"PDF build needs the embedded font files: {exc}", file=sys.stderr)
         return 2
 
     drawings = []
@@ -160,12 +197,15 @@ def build_pdf(
     # No layout arguments: the historical letter build, unchanged.
     plain = trim is None and bleed == 0 and gutter == 0 and not marks
     if plain:
-        canv = canvas.Canvas(output_path, pagesize=letter)
+        canv = canvas.Canvas(output_path, pagesize=letter, initialFontName="Arial")
         for i, drawing, size in drawings:
             scale = min(612 / drawing.width, 792 / drawing.height)
             drawing.scale(scale, scale)
             drawing.width = 612
             drawing.height = 792
+            # The graphics default is Helvetica. Point it at the embedded face
+            # so the page does not also name a base-14 font.
+            drawing.initialFontName = "Arial"
             renderPDF.draw(drawing, canv, 0, 0)
             canv.showPage()
             print(f"  Page {i:02d}: OK ({size} bytes)")
@@ -181,7 +221,7 @@ def build_pdf(
         print("gutter leaves less than 0.5in of content width", file=sys.stderr)
         return 2
 
-    canv = canvas.Canvas(output_path, pagesize=geo["media"])
+    canv = canvas.Canvas(output_path, pagesize=geo["media"], initialFontName="Arial")
     canv.setTrimBox(geo["trim"])
     canv.setBleedBox(geo["bleed"])
     for i, drawing, size in drawings:
@@ -191,6 +231,7 @@ def build_pdf(
         drawing.scale(scale, scale)
         drawing.width = draw_w
         drawing.height = draw_h
+        drawing.initialFontName = "Arial"
         renderPDF.draw(drawing, canv, x, y)
         if marks:
             _draw_marks(canv, geo)

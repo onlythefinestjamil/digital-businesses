@@ -2,9 +2,8 @@
 
 SVG checks (page count, page size, safe area, stroke weight) use the
 standard library. PDF checks read the file: page count, media box, and
-whether any font file is embedded. A named base-14 font with no FontFile
-is a warning. Embedding one would change the letter PDF and needs a font
-the owner can ship.
+font embedding. A named font with no embedded FontFile is an error.
+The letter build embeds Liberation Sans (see fonts/liberation/).
 
 Exit 0 when there is no error. Warnings are printed and do not fail.
 """
@@ -115,13 +114,39 @@ def check_pdf(path, total=TOTAL, media=(612.0, 792.0)):
             )
     fonts = sorted(set(re.findall(rb"/BaseFont\s*/([A-Za-z0-9+#-]+)", data)))
     fonts = [f.decode("ascii", "replace") for f in fonts]
-    embedded = bool(re.search(rb"/FontFile2?\b|/FontFile3\b", data))
-    if fonts and not embedded:
-        warnings.append(
-            "fonts are named but not embedded: "
-            + ", ".join(fonts)
-            + ". Base-14 fonts are substituted by the viewer. Embedding would change the letter PDF."
+    embedded_files = len(re.findall(rb"/FontFile2?\b|/FontFile3\b", data))
+    embedded = embedded_files > 0
+    base14 = {
+        "Helvetica",
+        "Helvetica-Bold",
+        "Helvetica-Oblique",
+        "Helvetica-BoldOblique",
+        "Times-Roman",
+        "Times-Bold",
+        "Times-Italic",
+        "Times-BoldItalic",
+        "Courier",
+        "Courier-Bold",
+        "Courier-Oblique",
+        "Courier-BoldOblique",
+        "Symbol",
+        "ZapfDingbats",
+    }
+    bare = []
+    for name in fonts:
+        root_name = name.split("+")[-1]
+        if name in base14 or root_name in base14 or "+" not in name:
+            bare.append(name)
+    if not fonts:
+        errors.append("PDF has text styling but no font dictionary")
+    elif bare or not embedded:
+        errors.append(
+            "fonts are not embedded on the pages that use them: "
+            + ", ".join(bare or fonts)
+            + ". Base-14 names are not embedded files."
         )
+    elif embedded_files < 1:
+        errors.append("PDF names fonts but stores no FontFile")
     return {
         "errors": errors,
         "warnings": warnings,

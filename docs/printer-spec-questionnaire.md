@@ -24,7 +24,7 @@ python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter
 | Binding | |
 | Reading order and which page is the first recto | |
 | Safe margin. The art test uses 0.5 in. Is that the shop's number? | |
-| Fonts. The PDF names Helvetica and Helvetica-Bold and does not embed them. Embed a font you can ship, or leave the base-14 names? | |
+| Fonts. The PDF embeds Liberation Sans (OFL) for regular and bold. Keep that, or name another font you can ship? | |
 | Cover is not in this PDF. Separate cover file, or not yet? | |
 
 ## Names, still unset
@@ -41,4 +41,4 @@ python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter
 
 - [ ] A person has looked at all 37 v3 pages, not only the preflight.
 - [ ] A paper print at the chosen trim has been checked for stroke weight, type size, and the gutter.
-- [ ] `python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py` reports no errors for that file. Warnings about unembedded fonts and 0.72pt inner marks are expected until those two choices change.
+- [ ] `python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py` reports no errors for that file. A warning about 0.72pt inner marks is expected until that stroke is raised. Unembedded fonts are an error.
