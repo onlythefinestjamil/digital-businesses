@@ -55,13 +55,13 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 17 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, the v3 review sheet, and a check that `docs/` adds no `LICENSE`. |
+| `python3 -m unittest discover -s tests -v` | 18 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, the v3 review sheet, and a check that `docs/` adds no `LICENSE`. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
 | Generator idempotence | A second run of v1, v2, and v3 produced no file changes. |
 
-The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_missing_page`. The runner has not installed the PDF packages during unit checks, so `build_pdf` returned 2 (import error) instead of 1 (missing page). Missing pages are now rejected before that import. The PDF smoke step still installs `requirements.txt` and builds the book. The workflow does not deploy.
+The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_missing_page`. The runner has not installed the PDF packages during unit checks, so `build_pdf` returned 2 (import error) instead of 1 (missing page). Missing pages are now rejected before that import. The PDF smoke step installs `requirements.lock` with hashes, audits it, and builds the book. The workflow does not deploy.
 
 ## What this pass changed
 
