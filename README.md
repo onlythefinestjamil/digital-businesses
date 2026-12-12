@@ -16,7 +16,7 @@ This repository is not a mobile app. There is no App Store or Play Store project
 
 - Node.js 22 or newer. The scripts use only the standard library.
 - Python 3.12 or newer for the generators, tests, and PDF build.
-- PDF build only: `pip install -r requirements.txt` (`svglib==2.5.0`, `reportlab==5.1.3`).
+- PDF build only: `pip install --require-hashes -r requirements.lock`. Direct pins are in `requirements.txt` (`svglib==2.5.0`, `reportlab==5.1.3`). The lock also pins the transitive packages.
 
 No environment variables. See `.env.example`. Do not commit a `.env` file.
 
@@ -42,7 +42,7 @@ Open `Coloring_Books/Milo_the_Axolotl/review/index.html` in a browser for the fi
 ## Build the PDF
 
 ```bash
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
 ```
 

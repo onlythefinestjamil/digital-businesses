@@ -32,7 +32,9 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: PDF smoke
         run: |
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install --require-hashes -r requirements.lock
+          python3 -m pip install pip-audit==2.10.1
+          python3 -m pip_audit -r requirements.lock --disable-pip
           python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
           python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
           python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf

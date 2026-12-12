@@ -12,7 +12,7 @@ The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages f
 
 - Node.js scripts in `Milo_Prototype/`. Standard library only (`fs`, `path`). No `package.json`.
 - Python generators: `generate_v2.py`, `generate_v3.py`. Standard library only.
-- PDF: `make_pdf.py` with `svglib==2.5.0` and `reportlab==5.1.3` (`requirements.txt`).
+- PDF: `make_pdf.py` with `svglib==2.5.0` and `reportlab==5.1.3` (`requirements.txt`). Transitive pins and hashes are in `requirements.lock`.
 - Pages are SVG at 2550×3300 (8.5×11 at 300 DPI).
 - No TypeScript, ESLint, Expo, `app.json`, `eas.json`, Info.plist, or Android manifest.
 - No CI existed. `.github/workflows/check.yml` now runs syntax checks, unit tests, and a PDF smoke build. It does not deploy. The actions are `checkout` v7, `setup-node` v7, and `setup-python` v7, which run on Node 24. The job itself still uses Node 22 and Python 3.12.
@@ -57,7 +57,7 @@ After this pass:
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
 | `python3 -m unittest discover -s tests -v` | 16 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, and the v3 review sheet. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
-| `pip-audit -r requirements.txt --disable-pip --no-deps` | No known vulnerabilities for the two direct pins. Transitive deps are not hash-locked. |
+| `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
 | Generator idempotence | A second run of v1, v2, and v3 produced no file changes. |
 
@@ -114,7 +114,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 2. v2 seaweed and similar floor drawings used to root on the margin. Fixed. v1, v2, and v3 page art now stays inside the 0.5in safe box, including the stroke. `tests/svg_bounds.py` enforces that on every numbered page. Text (titles, instructions, page numbers) is not part of that ink check. Contact sheets are previews, not pages. The early sprint sketches are not letter-size interiors and are not in that test.
 3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
 4. Activity pages were visually plain. A scenery pass added shores, plants, clouds, and shells on the sparse pages, and the rainbow trace is now a 2pt dashed arc. Regions stay large. `generate_v3_plain.py` still writes the pre-scenery art to `pages_v3_plain/` (gitignored). The review sheet is `Coloring_Books/Milo_36_Page_Prototype/review/index.html`. A human illustrator pass is still open. Inner marks at 0.72pt were left alone so the pupils do not fill in.
-5. Dependency audit covers the two direct pins only. There is no hashed lock of transitive packages.
+5. Dependency audit now covers the hashed lock, not only the two direct pins. `pip-audit 2.10.1` reported no known vulnerabilities. CI installs with `--require-hashes`.
 6. The only HTML page is a local review sheet. It now has a title, description, language, and alt text. There is no public marketing site to do SEO for.
 7. Print-page accessibility (instruction size, contrast) needs a person. The review sheet's basics are in place.
 
