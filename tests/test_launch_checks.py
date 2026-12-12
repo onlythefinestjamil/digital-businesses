@@ -189,6 +189,24 @@ class LaunchChecks(unittest.TestCase):
                     )
                     self.assertGreaterEqual(gap, sw * 2, name)
 
+    def test_cover_template_uses_placeholders_and_kdp_spine_math(self):
+        mod = load_module("cover_template", V3_DIR / "cover_template.py")
+        self.assertEqual(mod.spine_inches(100, "white"), 100 * 0.002252)
+        self.assertEqual(mod.spine_inches(100, "cream"), 100 * 0.0025)
+        self.assertEqual(mod.spine_inches(100, "groundwood"), 100 * 0.00235)
+        self.assertEqual(mod.spine_inches(100, "color"), 100 * 0.002347)
+        svg = mod.cover_svg(pages=38, paper="color")
+        for token in ("[TITLE]", "[SUBTITLE]", "[IMPRINT]", "[PRICE]", "[BARCODE]", "[BACK COVER TEXT]"):
+            self.assertIn(token, svg)
+        self.assertNotIn("Little Lantern", svg)
+        self.assertIn("Paper is not chosen", svg)
+        for name in mod.PAPERS:
+            self.assertIn(name, svg)
+        # 38 pages is under KDP's spine-text minimum, so the spine has no title.
+        self.assertNotIn('transform="rotate(-90', svg)
+        path = mod.write_template(V3_DIR)
+        self.assertTrue(Path(path).is_file())
+
     def test_human_review_checklist_lists_every_page(self):
         text = (ROOT / "docs" / "human-review-checklist.md").read_text(encoding="utf-8")
         for n in range(1, 37):

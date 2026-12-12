@@ -30,6 +30,7 @@ jobs:
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/render_proof.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/stroke_samples.py
+          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/cover_template.py
       - name: Unit checks
         run: python3 -m unittest discover -s tests -v
       - name: PDF smoke

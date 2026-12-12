@@ -40,6 +40,10 @@ def render_proof(pdf_path, out_dir, dpi=80):
     if os.path.isfile(compare):
         _render_svg(compare, os.path.join(out_dir, "stroke_compare.png"), dpi)
         print(f"stroke compare: {os.path.join(out_dir, 'stroke_compare.png')}")
+    cover = os.path.join(HERE, "drafts", "cover_template.svg")
+    if os.path.isfile(cover):
+        _render_svg(cover, os.path.join(out_dir, "cover_template.png"), dpi)
+        print(f"cover template: {os.path.join(out_dir, 'cover_template.png')}")
     return pages
 
 
