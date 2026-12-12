@@ -178,6 +178,7 @@ def main(argv=None):
     parser.add_argument("--bleed", type=float, default=0.0)
     parser.add_argument("--gutter", type=float, default=0.0)
     parser.add_argument("--marks", action="store_true")
+    parser.add_argument("--outside-bleed", action="store_true")
     parser.add_argument("--trim", default=None, help="WIDTHxHEIGHT inches. Default 8.5x11.")
     args = parser.parse_args(argv)
 
@@ -189,7 +190,9 @@ def main(argv=None):
         if args.trim:
             w, h = args.trim.lower().split("x")
             trim = (float(w), float(h))
-        geo = _make_pdf().page_geometry(trim, args.bleed, args.gutter, args.marks)
+        geo = _make_pdf().page_geometry(
+            trim, args.bleed, args.gutter, args.marks, outside_bleed=args.outside_bleed
+        )
         pdf_report = check_pdf(args.pdf, args.total, geo["media"])
         _print_report("PDF", pdf_report)
         errors.extend(pdf_report["errors"])

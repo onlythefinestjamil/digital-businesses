@@ -237,6 +237,7 @@ class LaunchChecks(unittest.TestCase):
             "coppa-kids-privacy-checklist.md",
             "print-vs-app.md",
             "printer-spec-questionnaire.md",
+            "trim-size-options.md",
             "caregiver-note-draft.md",
         ):
             text = (docs / name).read_text(encoding="utf-8")
@@ -299,6 +300,12 @@ class LaunchChecks(unittest.TestCase):
         even = mod.content_placement(2, 2550, 3300, proof)
         self.assertGreater(odd[0], proof["trim"][0])
         self.assertEqual(even[0], proof["trim"][0])
+        kdp = mod.page_geometry((8, 10), bleed=0.125, outside_bleed=True)
+        self.assertEqual(kdp["media"], (8.125 * 72, 10.25 * 72))
+        self.assertGreater(mod.content_placement(1, 2550, 3300, kdp)[0], 0.0)
+        self.assertEqual(mod.content_placement(2, 2550, 3300, kdp)[0], 0.125 * 72)
+        hardcover = mod.page_geometry((8.25, 11), bleed=0.125, outside_bleed=True)
+        self.assertEqual(hardcover["media"], (8.375 * 72, 11.25 * 72))
 
     def test_preflight_accepts_the_v3_interior(self):
         pre = load_module("preflight", V3_DIR / "preflight.py")

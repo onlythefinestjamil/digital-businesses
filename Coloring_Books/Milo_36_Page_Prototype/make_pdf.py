@@ -25,16 +25,36 @@ LETTER = (8.5, 11.0)
 PT = 72.0
 
 
-def page_geometry(trim=LETTER, bleed=0.0, gutter=0.0, marks=False):
+def page_geometry(trim=LETTER, bleed=0.0, gutter=0.0, marks=False, outside_bleed=False):
     """Media, trim, and bleed boxes in PDF points. Origin is bottom-left.
 
     Defaults are a letter page: media, trim, and bleed are all 612 x 792
     at the origin. Marks add a 0.25in slug outside the bleed.
+
+    outside_bleed uses one page size for every page: bleed on the top,
+    bottom, and outside edge, and none on the binding. That is the KDP
+    interior-with-bleed page size (trim width + bleed, trim height + 2*bleed).
+    The trim box then shifts: odd pages bleed on the right, even pages on the left.
     """
     trim_w = trim[0] * PT
     trim_h = trim[1] * PT
     bleed_pt = bleed * PT
     gutter_pt = gutter * PT
+    if outside_bleed:
+        media_w = trim_w + bleed_pt
+        media_h = trim_h + 2 * bleed_pt
+        trim_x = 0.0
+        trim_y = bleed_pt
+        return {
+            "media": (media_w, media_h),
+            "trim": (trim_x, trim_y, trim_x + trim_w, trim_y + trim_h),
+            "bleed": (0.0, 0.0, media_w, media_h),
+            "trim_size": (trim_w, trim_h),
+            "gutter": gutter_pt,
+            "slug": 0.0,
+            "marks": False,
+            "outside_bleed": bleed_pt,
+        }
     slug = 0.25 * PT if marks else 0.0
     media_w = trim_w + 2 * bleed_pt + 2 * slug
     media_h = trim_h + 2 * bleed_pt + 2 * slug
@@ -53,6 +73,7 @@ def page_geometry(trim=LETTER, bleed=0.0, gutter=0.0, marks=False):
         "gutter": gutter_pt,
         "slug": slug,
         "marks": bool(marks),
+        "outside_bleed": 0.0,
     }
 
 
@@ -61,8 +82,13 @@ def content_placement(page_number, src_w, src_h, geo):
 
     Odd pages keep the gutter on the left. Even pages keep it on the right.
     """
-    trim_x, trim_y, _x2, _y2 = geo["trim"]
     trim_w, trim_h = geo["trim_size"]
+    if geo.get("outside_bleed"):
+        bleed_pt = geo["outside_bleed"]
+        trim_x = 0.0 if page_number % 2 == 1 else bleed_pt
+        trim_y = bleed_pt
+    else:
+        trim_x, trim_y, _x2, _y2 = geo["trim"]
     gutter = geo["gutter"]
     content_w = trim_w - gutter
     scale = min(content_w / src_w, trim_h / src_h)
@@ -138,6 +164,7 @@ def build_pdf(
     bleed=0.0,
     gutter=0.0,
     marks=False,
+    outside_bleed=False,
 ):
     # Reject a missing page before importing the PDF libraries. CI unit
     # checks do not install requirements.txt; the PDF smoke step does.
@@ -195,7 +222,7 @@ def build_pdf(
         return 1
 
     # No layout arguments: the historical letter build, unchanged.
-    plain = trim is None and bleed == 0 and gutter == 0 and not marks
+    plain = trim is None and bleed == 0 and gutter == 0 and not marks and not outside_bleed
     if plain:
         canv = canvas.Canvas(output_path, pagesize=letter, initialFontName="Arial")
         for i, drawing, size in drawings:
@@ -215,16 +242,24 @@ def build_pdf(
         print(f"Pages rendered: {len(drawings)} / {total}")
         return 0
 
-    geo = page_geometry(trim or LETTER, bleed, gutter, marks)
+    if outside_bleed and marks:
+        print("outside bleed does not include trim marks", file=sys.stderr)
+        return 2
+    geo = page_geometry(trim or LETTER, bleed, gutter, marks, outside_bleed=outside_bleed)
     trim_w, trim_h = geo["trim_size"]
     if geo["gutter"] >= trim_w - 36:
         print("gutter leaves less than 0.5in of content width", file=sys.stderr)
         return 2
 
     canv = canvas.Canvas(output_path, pagesize=geo["media"], initialFontName="Arial")
-    canv.setTrimBox(geo["trim"])
-    canv.setBleedBox(geo["bleed"])
     for i, drawing, size in drawings:
+        if geo.get("outside_bleed"):
+            bleed_pt = geo["outside_bleed"]
+            origin_x = 0.0 if i % 2 == 1 else bleed_pt
+            canv.setTrimBox((origin_x, bleed_pt, origin_x + geo["trim_size"][0], bleed_pt + geo["trim_size"][1]))
+        else:
+            canv.setTrimBox(geo["trim"])
+        canv.setBleedBox(geo["bleed"])
         x, y, scale, draw_w, draw_h = content_placement(
             i, drawing.width, drawing.height, geo
         )
@@ -268,7 +303,12 @@ def main(argv=None):
         default=None,
         help="Trim size in inches, WIDTHxHEIGHT. Default 8.5x11.",
     )
-    parser.add_argument("--bleed", type=float, default=0.0, help="Bleed in inches. Default 0.")
+    parser.add_argument("--bleed", type=float, default=0.0, help="Bleed in inches on every edge. Default 0.")
+    parser.add_argument(
+        "--outside-bleed",
+        action="store_true",
+        help="Bleed on the top, bottom, and outside edge only. Page size is trim plus that bleed. No trim marks.",
+    )
     parser.add_argument(
         "--gutter",
         type=float,
@@ -283,7 +323,7 @@ def main(argv=None):
     parser.add_argument("--output", default=None, help="Output PDF path.")
     parser.add_argument("--pages", default=PAGES_DIR, help="Directory of page_XX.svg files.")
     args = parser.parse_args(argv)
-    variant = args.trim is not None or args.bleed or args.gutter or args.marks
+    variant = args.trim is not None or args.bleed or args.gutter or args.marks or args.outside_bleed
     if args.output:
         output = args.output
     elif variant:
@@ -297,6 +337,7 @@ def main(argv=None):
         bleed=args.bleed,
         gutter=args.gutter,
         marks=args.marks,
+        outside_bleed=args.outside_bleed,
     )
 
 
