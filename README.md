@@ -57,6 +57,14 @@ python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
 
 The proof leaves the artwork on the trim. It does not paint into the bleed. Trim, bleed, and gutter are still an owner choice. See `HANDOFF.md`.
 
+Page pictures for a human pass are not committed:
+
+```bash
+python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py
+```
+
+That needs `pdftoppm` (poppler-utils). It writes PNGs under `Coloring_Books/Milo_36_Page_Prototype/proof/`, which git ignores. The checklist is `docs/human-review-checklist.md`.
+
 ## Test
 
 There is no TypeScript project and no ESLint config. Checks:

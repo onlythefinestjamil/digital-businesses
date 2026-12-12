@@ -161,6 +161,15 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_human_review_checklist_lists_every_page(self):
+        text = (ROOT / "docs" / "human-review-checklist.md").read_text(encoding="utf-8")
+        for n in range(1, 37):
+            self.assertIn(f"| {n} |", text)
+        self.assertIn("37 bonus", text)
+        script = (V3_DIR / "render_proof.py").read_text(encoding="utf-8")
+        self.assertIn("pdftoppm", script)
+        self.assertIn("proof", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+
     def test_caregiver_lines_are_short_and_the_note_is_a_draft(self):
         mod = load_module("generate_v3_words", V3_DIR / "generate_v3.py")
         starters = ("Color ", "Count ", "Trace ", "Match ", "Draw ", "Find ", "Connect ")

@@ -13,3 +13,5 @@ node_modules/
 *_PROOF.pdf
 # Reproduced by generate_v3_plain.py. Not the shipping interior.
 Coloring_Books/Milo_36_Page_Prototype/pages_v3_plain/
+# Review PNGs from render_proof.py. CI uploads them as an artifact.
+Coloring_Books/Milo_36_Page_Prototype/proof/
