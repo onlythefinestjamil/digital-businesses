@@ -1,7 +1,7 @@
 """Offline checks for the Milo coloring-book sources.
 
-No third-party packages. The PDF fail-closed check imports make_pdf, which
-imports reportlab and svglib only after it is called.
+No third-party packages. A missing PDF page is rejected before
+reportlab or svglib are imported.
 """
 import importlib.util
 import os

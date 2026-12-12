@@ -13,6 +13,24 @@ TOTAL = 37
 
 
 def build_pdf(pages_dir, output_path, total=TOTAL):
+    # Reject a missing page before importing the PDF libraries. CI unit
+    # checks do not install requirements.txt; the PDF smoke step does.
+    missing = []
+    present = []
+    for i in range(1, total + 1):
+        svg_path = os.path.join(pages_dir, f"page_{i:02d}.svg")
+        if os.path.exists(svg_path):
+            present.append((i, svg_path))
+        else:
+            print(f"  Page {i:02d}: MISSING ({svg_path})")
+            missing.append(i)
+    if missing:
+        print(
+            f"\nRefusing to write {output_path}: {len(present)} / {total} pages",
+            file=sys.stderr,
+        )
+        return 1
+
     try:
         from reportlab.graphics import renderPDF
         from reportlab.lib.pagesizes import letter
@@ -22,14 +40,8 @@ def build_pdf(pages_dir, output_path, total=TOTAL):
         print("PDF build needs the packages in requirements.txt", file=sys.stderr)
         return 2
 
-    missing = []
     drawings = []
-    for i in range(1, total + 1):
-        svg_path = os.path.join(pages_dir, f"page_{i:02d}.svg")
-        if not os.path.exists(svg_path):
-            print(f"  Page {i:02d}: MISSING ({svg_path})")
-            missing.append(i)
-            continue
+    for i, svg_path in present:
         drawing = svg2rlg(svg_path)
         if not drawing:
             print(f"  Page {i:02d}: PARSE FAILED ({svg_path})")

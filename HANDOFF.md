@@ -61,6 +61,8 @@ After this pass:
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
 | Generator idempotence | A second run of v1, v2, and v3 produced no file changes. |
 
+The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_missing_page`. The runner has not installed the PDF packages during unit checks, so `build_pdf` returned 2 (import error) instead of 1 (missing page). Missing pages are now rejected before that import. The PDF smoke step still installs `requirements.txt` and builds the book. The workflow does not deploy.
+
 ## What this pass changed
 
 - Generators write next to the script. They no longer use a hardcoded Windows path.
@@ -73,7 +75,7 @@ After this pass:
 - v3 page 29 is a maze that blocks a straight line from the entrance to the exit. v2 page 29 matches that fix. v2 previously had the same non-blocking walls; its match page never drew the wrong guide lines.
 - v3 floor art that sat on the instruction or in the trim was lifted. A unit test rejects geometry below y=3150.
 - v3 draw boxes (pages 22 and 36) stop above the instruction, and the inner box on page 22 is dashed.
-- `make_pdf.py` fails closed. `requirements.txt` pins the PDF libraries.
+- `make_pdf.py` fails closed. A missing page is rejected before the PDF libraries are imported, so the unit test runs on a runner that has not installed `requirements.txt`. Those packages are installed only for the PDF smoke step. `requirements.txt` pins them.
 - Review sheet image paths point at `../source/`. The page has `lang`, a description, and alt text.
 - v1 page 22 has 10 leaves, matching the answer key, and the digit row is not stroked by the outline group.
 - v1 page 18 choices are labeled listen, share, and push.
