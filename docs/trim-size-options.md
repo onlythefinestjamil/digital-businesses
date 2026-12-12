@@ -4,6 +4,8 @@ Options only. This file does not pick a trim, a bleed, or a printer.
 
 The drawings are an 8.5×11 page. Every build below scales that art onto the trim. It does not paint into the bleed. A shop that needs art in the bleed still needs a later pass.
 
+Add `--front-matter` for a placeholder title page (`[TITLE]`), a copyright page (`[IMPRINT]`, `[YEAR]`, `[RIGHTS LINE]`), and a how-to page. Add `--single-sided` for a blank back after each coloring page. Neither flag is the default 37-page file.
+
 Page counts below are from Amazon KDP Help, "Set Trim Size, Bleed, and Margins," as published for paperbacks and hardcovers. Check the live page before you order anything. Other shops publish their own lists.
 
 | Build | Page size | What it matches | Command |

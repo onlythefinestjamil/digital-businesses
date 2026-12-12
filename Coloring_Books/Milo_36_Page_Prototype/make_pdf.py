@@ -12,7 +12,9 @@ odd pages, right on even pages) and narrows the content box by that amount.
 """
 import argparse
 import os
+import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -282,6 +284,85 @@ def build_pdf(
     return 0
 
 
+def _canvas_svg(body):
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300" '
+        'viewBox="0 0 2550 3300">'
+        '<rect width="2550" height="3300" fill="white"/>'
+        f"{body}</svg>"
+    )
+
+
+def _center_text(y, words, size=48):
+    safe = str(words).replace("&", "&amp;").replace("<", "&lt;")
+    return (
+        f'<text x="1275" y="{y}" text-anchor="middle" font-family="Arial, sans-serif" '
+        f'font-size="{size}" font-weight="bold" fill="#1a1a1a">{safe}</text>'
+    )
+
+
+def front_matter_svgs():
+    """Placeholder pages. They do not choose a title, imprint, or year."""
+    title = _canvas_svg(
+        _center_text(900, "[TITLE]", 72)
+        + _center_text(1020, "[SUBTITLE]", 40)
+        + _center_text(2800, "Placeholder title page. Not a chosen title.", 28)
+    )
+    copyright_page = _canvas_svg(
+        _center_text(700, "[IMPRINT]", 56)
+        + _center_text(860, "[YEAR]", 48)
+        + _center_text(1100, "[RIGHTS LINE]", 36)
+        + _center_text(2800, "Placeholder copyright page.", 28)
+    )
+    howto = _canvas_svg(
+        _center_text(420, "HOW TO USE", 56)
+        + _center_text(700, "This book is for ages 4 to 6.", 36)
+        + _center_text(820, "Read the line at the bottom of each page.", 36)
+        + _center_text(940, "Sit with your child.", 36)
+        + _center_text(1060, "Let them pick the colors.", 36)
+        + _center_text(1180, "There is no wrong color.", 36)
+        + _center_text(1300, "Some pages say count, trace, or draw.", 36)
+        + _center_text(2800, "Placeholder how-to page.", 28)
+    )
+    return [title, copyright_page, howto]
+
+
+def blank_svg():
+    return _canvas_svg("")
+
+
+def assemble_interior(pages_dir, dest, front_matter=False, single_sided=False):
+    """Write a numbered SVG set. Returns the page count.
+
+    Single-sided inserts a blank back after each coloring page so the
+    drawing sits on one side only. Front matter is not blank-backed.
+    """
+    os.makedirs(dest, exist_ok=True)
+    sources = sorted(
+        name for name in os.listdir(pages_dir) if name.startswith("page_") and name.endswith(".svg")
+    )
+    if not sources:
+        raise FileNotFoundError(pages_dir)
+    number = 1
+
+    def write(svg):
+        nonlocal number
+        path = os.path.join(dest, f"page_{number:02d}.svg")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(svg)
+        number += 1
+
+    if front_matter:
+        for svg in front_matter_svgs():
+            write(svg)
+    for name in sources:
+        with open(os.path.join(pages_dir, name), encoding="utf-8") as handle:
+            write(handle.read())
+        if single_sided:
+            write(blank_svg())
+    return number - 1
+
+
 def _parse_trim(text):
     parts = text.lower().replace(" ", "").split("x")
     if len(parts) != 2:
@@ -322,23 +403,51 @@ def main(argv=None):
     )
     parser.add_argument("--output", default=None, help="Output PDF path.")
     parser.add_argument("--pages", default=PAGES_DIR, help="Directory of page_XX.svg files.")
+    parser.add_argument(
+        "--front-matter",
+        action="store_true",
+        help="Add placeholder title, copyright, and how-to pages in front of the coloring pages.",
+    )
+    parser.add_argument(
+        "--single-sided",
+        action="store_true",
+        help="Put a blank page after each coloring page.",
+    )
     args = parser.parse_args(argv)
-    variant = args.trim is not None or args.bleed or args.gutter or args.marks or args.outside_bleed
+    variant = (
+        args.trim is not None
+        or args.bleed
+        or args.gutter
+        or args.marks
+        or args.outside_bleed
+        or args.front_matter
+        or args.single_sided
+    )
     if args.output:
         output = args.output
     elif variant:
         output = os.path.join(HERE, "Milo_Coloring_Book_v3_PROOF.pdf")
     else:
         output = OUTPUT_PATH
-    return build_pdf(
-        args.pages,
+    pages = args.pages
+    total = TOTAL
+    if args.front_matter or args.single_sided:
+        assembled = tempfile.mkdtemp(prefix="milo-interior-")
+        total = assemble_interior(args.pages, assembled, args.front_matter, args.single_sided)
+        pages = assembled
+    code = build_pdf(
+        pages,
         output,
+        total=total,
         trim=args.trim,
         bleed=args.bleed,
         gutter=args.gutter,
         marks=args.marks,
         outside_bleed=args.outside_bleed,
     )
+    if pages != args.pages:
+        shutil.rmtree(pages, ignore_errors=True)
+    return code
 
 
 if __name__ == "__main__":

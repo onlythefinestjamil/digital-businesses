@@ -42,10 +42,12 @@ jobs:
           python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py
           python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --bleed 0.125 --gutter 0.375 --marks --output /tmp/milo-proof.pdf
           python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-proof.pdf --bleed 0.125 --marks
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8x10 --bleed 0.125 --outside-bleed --output /tmp/milo-8x10.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8x10.pdf --trim 8x10 --bleed 0.125 --outside-bleed
-          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8.25x11 --bleed 0.125 --outside-bleed --output /tmp/milo-8.25x11.pdf
-          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8.25x11.pdf --trim 8.25x11 --bleed 0.125 --outside-bleed
+          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8.5x11 --front-matter --output /tmp/milo-letter-fm.pdf
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-letter-fm.pdf --pdf-pages 40
+          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8x10 --bleed 0.125 --outside-bleed --front-matter --output /tmp/milo-8x10.pdf
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8x10.pdf --trim 8x10 --bleed 0.125 --outside-bleed --pdf-pages 40
+          python3 Coloring_Books/Milo_36_Page_Prototype/make_pdf.py --trim 8.25x11 --bleed 0.125 --outside-bleed --front-matter --single-sided --output /tmp/milo-8.25x11.pdf
+          python3 Coloring_Books/Milo_36_Page_Prototype/preflight.py --pdf /tmp/milo-8.25x11.pdf --trim 8.25x11 --bleed 0.125 --outside-bleed --pdf-pages 77
           sudo apt-get update
           sudo apt-get install -y poppler-utils
           python3 Coloring_Books/Milo_36_Page_Prototype/render_proof.py

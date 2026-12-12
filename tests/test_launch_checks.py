@@ -223,6 +223,22 @@ class LaunchChecks(unittest.TestCase):
                     )
                     self.assertGreaterEqual(gap, sw * 2, name)
 
+    def test_front_matter_is_placeholders_and_single_sided_adds_blank_backs(self):
+        mod = load_module("make_pdf_front", V3_DIR / "make_pdf.py")
+        svgs = mod.front_matter_svgs()
+        self.assertEqual(len(svgs), 3)
+        joined = "\n".join(svgs)
+        for token in ("[TITLE]", "[SUBTITLE]", "[IMPRINT]", "[YEAR]", "[RIGHTS LINE]"):
+            self.assertIn(token, joined)
+        self.assertNotIn("Little Lantern", joined)
+        with tempfile.TemporaryDirectory() as dest:
+            count = mod.assemble_interior(V3_DIR / "pages_v3", dest, front_matter=True, single_sided=False)
+            self.assertEqual(count, 40)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "page_40.svg")))
+        with tempfile.TemporaryDirectory() as dest:
+            count = mod.assemble_interior(V3_DIR / "pages_v3", dest, front_matter=True, single_sided=True)
+            self.assertEqual(count, 3 + 37 * 2)
+
     def test_cover_template_uses_placeholders_and_kdp_spine_math(self):
         mod = load_module("cover_template", V3_DIR / "cover_template.py")
         self.assertEqual(mod.spine_inches(100, "white"), 100 * 0.002252)
