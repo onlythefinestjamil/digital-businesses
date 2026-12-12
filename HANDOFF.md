@@ -160,7 +160,7 @@ Every item from the attached audit, checked against the repo rather than trusted
 ## Needs Jamil's OK
 
 1. **Launch channel.** Print (KDP or another printer) or a kids app (App Store / Play Store) or both. Options are in `docs/print-vs-app.md`. This pass did not add an app, a privacy policy, or a terms page. A kids app or any site that collects data needs a COPPA privacy policy first (`docs/coppa-kids-privacy-checklist.md`). A print book does not, until there is a site.
-2. **Stroke.** Accept 2pt for this geometry, or pay for a redraw so outlines can be 4–6pt without closing the gill fronds.
+2. **Stroke.** Accept 2pt for this geometry, or use a redraw so outlines can be 4pt without closing the gill fronds. Samples, not the book: `drafts/stroke_4pt/` next to the current pages in `drafts/stroke_compare.svg`. The proof artifact adds `stroke_compare.png`. The default PDF stays 2pt.
 3. **Canonical interior.** Confirm v3, including the page 37 bonus, is the book. v1 and v2 stay as history unless you want them removed.
 4. **Names, title, imprint.** Metadata in `Milo_Metadata_Draft.md` is a private draft. "Little Lantern Press" appears only as a pending manifest row. Pricing is intentionally unset.
 5. **Printer spec.** Trim, bleed, gutter, paper, ISBN. Not chosen here. Blank questions are in `docs/printer-spec-questionnaire.md`.

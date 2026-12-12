@@ -161,6 +161,34 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_four_point_samples_keep_the_gills_separate(self):
+        mod = load_module("stroke_samples", V3_DIR / "stroke_samples.py")
+        sample_dir, sheet = mod.write_samples(V3_DIR)
+        self.assertTrue(Path(sheet).is_file())
+        book = (V3_DIR / "pages_v3" / "page_01.svg").read_text(encoding="utf-8")
+        self.assertIn('stroke-width="8.33"', book)
+        self.assertNotIn('stroke-width="16.67"', book)
+        sw = mod.SW4
+        for name, _book_name, _fn in mod.SAMPLES:
+            root = ET.parse(Path(sample_dir) / f"{name}.svg").getroot()
+            gills = [el for el in root.iter() if el.get("data-gill") == "1"]
+            self.assertEqual(len(gills), 6, name)
+            by_x = {}
+            for el in gills:
+                cx = round(float(el.get("cx")))
+                key = min(by_x, key=lambda k: abs(k - cx), default=cx)
+                if key not in by_x or abs(key - cx) > 40:
+                    key = cx
+                by_x.setdefault(key, []).append(el)
+            self.assertGreaterEqual(len(by_x), 2, name)
+            for group in by_x.values():
+                group.sort(key=lambda el: float(el.get("cy")))
+                for top, bottom in zip(group, group[1:]):
+                    gap = (float(bottom.get("cy")) - float(bottom.get("ry"))) - (
+                        float(top.get("cy")) + float(top.get("ry"))
+                    )
+                    self.assertGreaterEqual(gap, sw * 2, name)
+
     def test_human_review_checklist_lists_every_page(self):
         text = (ROOT / "docs" / "human-review-checklist.md").read_text(encoding="utf-8")
         for n in range(1, 37):

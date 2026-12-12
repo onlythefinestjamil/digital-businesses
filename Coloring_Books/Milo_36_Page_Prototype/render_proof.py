@@ -36,7 +36,41 @@ def render_proof(pdf_path, out_dir, dpi=80):
     _contact_sheet(pages, os.path.join(out_dir, "contact.png"))
     print(f"proof pages: {len(pages)}")
     print(f"contact: {os.path.join(out_dir, 'contact.png')}")
+    compare = os.path.join(HERE, "drafts", "stroke_compare.svg")
+    if os.path.isfile(compare):
+        _render_svg(compare, os.path.join(out_dir, "stroke_compare.png"), dpi)
+        print(f"stroke compare: {os.path.join(out_dir, 'stroke_compare.png')}")
     return pages
+
+
+def _render_svg(svg_path, png_path, dpi):
+    """One PNG of an SVG, via a temporary PDF. Needs the PDF packages."""
+    import importlib.util
+
+    from reportlab.graphics import renderPDF
+    from reportlab.pdfgen import canvas
+    from svglib.svglib import svg2rlg
+
+    spec = importlib.util.spec_from_file_location(
+        "milo_make_pdf_fonts", os.path.join(HERE, "make_pdf.py")
+    )
+    pdf_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pdf_mod)
+    pdf_mod.register_print_fonts()
+    drawing = svg2rlg(svg_path)
+    drawing.initialFontName = "Arial"
+    pdf_path = png_path + ".pdf"
+    canv = canvas.Canvas(
+        pdf_path, pagesize=(drawing.width, drawing.height), initialFontName="Arial"
+    )
+    renderPDF.draw(drawing, canv, 0, 0)
+    canv.save()
+    stem = os.path.splitext(png_path)[0]
+    subprocess.run(
+        ["pdftoppm", "-png", "-r", str(dpi), "-singlefile", pdf_path, stem],
+        check=True,
+    )
+    os.remove(pdf_path)
 
 
 def _contact_sheet(pages, dest):
