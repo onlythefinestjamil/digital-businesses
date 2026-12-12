@@ -409,6 +409,36 @@ def wave_line(x_start, y, length, amplitude=30, waves=4):
     d = "M " + " L ".join(f"{p[0]:.0f} {p[1]:.0f}" for p in points)
     return pth(d)
 
+def sand_floor(variant=0):
+    """A shore of wide pebbles and two waves. Stays above the instruction."""
+    y = ART_BOTTOM - 30
+    s = wave_line(MARGIN, y, W - 2 * MARGIN, 16, 5)
+    s += wave_line(MARGIN, y - 46, W - 2 * MARGIN, 10, 6)
+    rows = (
+        ((420, 70), (980, 48), (1560, 64), (2080, 52)),
+        ((520, 56), (1180, 72), (1740, 46), (2140, 60)),
+        ((360, 62), (860, 44), (1420, 68), (1960, 50)),
+    )
+    for x, rx in rows[variant % 3]:
+        s += ellipse(x, y - 78, rx, rx * 0.62)
+    return s
+
+
+def corner_kelp(height=320):
+    """Two plants inset from the trim. fit_center keeps the leaves inside."""
+    s = seaweed(380, ART_BOTTOM - 16, height, 4, 64)
+    s += seaweed(W - 380, ART_BOTTOM - 16, height + 40, 5, 64)
+    return s
+
+
+def cloud(cx, cy, scale=1.0):
+    """Three large puffs. No tiny interior lines."""
+    s = ellipse(cx, cy, 100 * scale, 54 * scale)
+    s += ellipse(cx - 78 * scale, cy + 12 * scale, 64 * scale, 40 * scale)
+    s += ellipse(cx + 76 * scale, cy + 8 * scale, 58 * scale, 36 * scale)
+    return s
+
+
 def header(t):
     return text(W//2, MARGIN + 50, t, 48)
 
@@ -550,6 +580,10 @@ def p08():
         s += circle(x, y, r*0.6, sw=3)
         s += circle(x - r*0.2, y - r*0.2, r*0.15, sw=3)
         s += text(x, y + r + 80, str(i), 40)
+    # Shore and plants, not extra bubbles, so the count stays five.
+    s += sand_floor(0)
+    s += corner_kelp(260)
+    s += milo_full(W // 2, 2300, 0.55)
     s += instr("Count and color each bubble!")
     s += page_num(8)
     return svg_page(s, 8)
@@ -638,6 +672,8 @@ def p13():
     s += line(550, 1000, 1750, 600, sw=GUIDE, dash=DASH)   # star to star
     s += line(550, 1400, 1750, 1000, sw=GUIDE, dash=DASH)  # square to square
     s += bubbles(W//2, ART_BOTTOM - 450, 5, 150)
+    s += sand_floor(1)
+    s += corner_kelp(240)
     s += instr("Draw a line to match the same shapes!")
     s += page_num(13)
     return svg_page(s, 13)
@@ -669,6 +705,8 @@ def p15():
     s += bubbles(3*W//4, 2*H//3, 6, 150)
     s += fish(400, H//2, 0.5)
     s += fish(W-400, 2*H//3, 0.5, True)
+    s += sand_floor(2)
+    s += corner_kelp(220)
     s += instr("Color each layer a different shade!")
     s += page_num(15)
     return svg_page(s, 15)
@@ -717,6 +755,9 @@ def p17():
     s += circle(1200, 1200, 120)
     s += rect(1900, 1150, 200, 150)
     s += text(2050, 1220, "?", 60)
+    s += sand_floor(0)
+    s += corner_kelp(300)
+    s += shell(W // 2, 2000, 1.1)
     s += instr("Draw the next shape in each pattern!")
     s += page_num(17)
     return svg_page(s, 17)
@@ -753,6 +794,10 @@ def p19():
             r = 60 + 10*(j%2)
             s += circle(x, y - 20, r)
             s += circle(x - r*0.3, y - 20 - r*0.3, r*0.2, sw=3)
+    # Plants only. Extra circles would change the count.
+    s += wave_line(MARGIN, ART_BOTTOM - 40, W - 2 * MARGIN, 14, 5)
+    s += seaweed(1900, ART_BOTTOM - 20, 420, 4, 60)
+    s += seaweed(2200, ART_BOTTOM - 20, 300, 4, 56)
     s += instr("Color the right number of circles!")
     s += page_num(19)
     return svg_page(s, 19)
@@ -777,7 +822,9 @@ def p21():
     s = header("TRACE THE RAINBOW!")
     for i in range(6):
         r = 600 - i * 80
-        s += pth(f"M {W//2-r} {2*H//3} A {r} {r} 0 0 1 {W//2+r} {2*H//3}", sw=3)
+        s += pth(f"M {W//2-r} {2*H//3} A {r} {r} 0 0 1 {W//2+r} {2*H//3}", sw=SW, dash=DASH)
+    s += cloud(500, 560, 1.0)
+    s += cloud(2050, 520, 0.9)
     s += starfish(W//2, 2*H//3 - 600, 80, 0)
     s += bubbles(W//4, 2*H//3, 5, 150)
     s += bubbles(3*W//4, 2*H//3, 5, 150)
@@ -855,6 +902,10 @@ def p25():
     s += milo_full(1700, 900, 0.5)
     s += starfish(1700, 1300, 80, 0)
     s += bubbles(1600, 600, 4, 100)
+    s += sand_floor(2)
+    s += shell(1900, 1750, 1.0)
+    s += shell(2150, 1680, 0.75)
+    s += rock(480, 1750, 0.7)
     s += instr("Connect 1-2-3-4-5-6-7!")
     s += page_num(25)
     return svg_page(s, 25)
@@ -941,6 +992,9 @@ def p29():
     s += line(left + 280, shelf2, right, shelf2)
     s += milo_full(left - 200, start_y + gap // 2, 0.42)
     s += starfish(right + 160, end_y + gap // 2, 80, 0)
+    s += sand_floor(1)
+    s += rock(420, 2780, 0.6)
+    s += rock(W - 420, 2760, 0.55)
     s += instr("Draw a path through the maze!")
     s += page_num(29)
     return svg_page(s, 29)
@@ -1001,6 +1055,7 @@ def p32():
     s += circle(W//4, H//3, 150)
     s += circle(W//4, H//3, 80, sw=3)
     s += bubbles(W//2, 3*H//4, 4, 100)
+    s += sand_floor(0)
     s += instr("Color the stars. Goodnight, Milo!")
     s += page_num(32)
     return svg_page(s, 32)
@@ -1017,6 +1072,8 @@ def p33():
     s += circle(3*W//4, H//3, 120)
     s += circle(3*W//4, H//3, 60, sw=3)
     s += bubbles(W//4, 3*H//4, 4, 100)
+    s += sand_floor(1)
+    s += shell(420, 2500, 0.9)
     s += instr("Color the stars. Goodnight, Tula!")
     s += page_num(33)
     return svg_page(s, 33)
@@ -1033,6 +1090,8 @@ def p34():
     s += circle(W//4, H//3, 100)
     s += circle(W//4, H//3, 50, sw=3)
     s += bubbles(W//2, 3*H//4, 4, 100)
+    s += sand_floor(2)
+    s += ellipse(W // 2, 2500, 180, 70)
     s += instr("Color the stars. Goodnight, Bloop!")
     s += page_num(34)
     return svg_page(s, 34)
@@ -1051,6 +1110,9 @@ def p35():
     s += circle(W//4, H//4-100, 80)
     s += circle(W//4, H//4-100, 40, sw=3)
     s += wave_line(MARGIN, H-380, W-2*MARGIN, 30, 4)
+    s += shell(500, 2680, 0.7)
+    s += shell(W // 2, 2720, 0.8)
+    s += shell(W - 500, 2680, 0.65)
     s += instr("Shhh... everyone is sleeping.")
     s += page_num(35)
     return svg_page(s, 35)

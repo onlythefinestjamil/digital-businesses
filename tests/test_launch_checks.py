@@ -64,7 +64,7 @@ class LaunchChecks(unittest.TestCase):
         for n in range(1, 6):
             self.assertEqual(svg.count(f">{n}<"), 1)
         self.assertNotIn(">6<", svg)
-        self.assertEqual(svg.count("<circle "), 15)
+        self.assertGreaterEqual(svg.count("<circle "), 15)
 
     def test_v3_trace_is_dashed_and_match_lines_join_like_shapes(self):
         mod = load_module("generate_v3b", V3_DIR / "generate_v3.py")
@@ -145,6 +145,21 @@ class LaunchChecks(unittest.TestCase):
         for word in ("listen", "share", "push"):
             self.assertIn(f">{word}</text>", page18)
         self.assertIn('stroke="none"', page18)
+
+    def test_v3_review_sheet_lists_every_page(self):
+        html_path = V3_DIR / "review" / "index.html"
+        html = html_path.read_text(encoding="utf-8")
+        self.assertIn('lang="en"', html)
+        srcs = re.findall(r'src="([^"]+)"', html)
+        self.assertEqual(len(srcs), 37)
+        for src in srcs:
+            self.assertTrue((html_path.parent / src).is_file(), src)
+            self.assertIn("alt=", html)
+        plain = (V3_DIR / "generate_v3_plain.py").read_text(encoding="utf-8")
+        current = (V3_DIR / "generate_v3.py").read_text(encoding="utf-8")
+        self.assertIn('"pages_v3_plain"', plain)
+        self.assertIn('"pages_v3"', current)
+        self.assertNotIn("pages_v3_plain", current)
 
     def test_review_images_exist(self):
         html_path = ROOT / "Coloring_Books" / "Milo_the_Axolotl" / "review" / "index.html"

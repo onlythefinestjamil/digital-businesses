@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 15 tests, pass. Includes the 0.5in safe-margin check, the 36-page v1 generator check, print geometry, and v3 preflight. |
+| `python3 -m unittest discover -s tests -v` | 16 tests, pass. Includes the safe-margin check, the 36-page v1 generator, print geometry, v3 preflight, and the v3 review sheet. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.txt --disable-pip --no-deps` | No known vulnerabilities for the two direct pins. Transitive deps are not hash-locked. |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -113,7 +113,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 1. Early sprint: 32 of 36 manifest rows are still pending. The review sheet only shows the 5 files that exist. v3 supersedes that folder, but the folder is easy to mistake for the book.
 2. v2 seaweed and similar floor drawings used to root on the margin. Fixed. v1, v2, and v3 page art now stays inside the 0.5in safe box, including the stroke. `tests/svg_bounds.py` enforces that on every numbered page. Text (titles, instructions, page numbers) is not part of that ink check. Contact sheets are previews, not pages. The early sprint sketches are not letter-size interiors and are not in that test.
 3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
-4. Activity art is structurally fixed and still visually plain (large empty areas, simple maze). An illustrator pass is separate from the bug fixes.
+4. Activity pages were visually plain. A scenery pass added shores, plants, clouds, and shells on the sparse pages, and the rainbow trace is now a 2pt dashed arc. Regions stay large. `generate_v3_plain.py` still writes the pre-scenery art to `pages_v3_plain/` (gitignored). The review sheet is `Coloring_Books/Milo_36_Page_Prototype/review/index.html`. A human illustrator pass is still open. Inner marks at 0.72pt were left alone so the pupils do not fill in.
 5. Dependency audit covers the two direct pins only. There is no hashed lock of transitive packages.
 6. The only HTML page is a local review sheet. It now has a title, description, language, and alt text. There is no public marketing site to do SEO for.
 7. Print-page accessibility (instruction size, contrast) needs a person. The review sheet's basics are in place.

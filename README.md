@@ -35,6 +35,8 @@ python3 Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
 node Milo_Prototype/build_prototype.js
 ```
 
+Open `Coloring_Books/Milo_36_Page_Prototype/review/index.html` for all 37 v3 pages. `generate_v3_plain.py` writes the earlier scenery to `pages_v3_plain/` and does not replace `pages_v3/`.
+
 Open `Coloring_Books/Milo_the_Axolotl/review/index.html` in a browser for the five early drawings. The images are in `../source/`.
 
 ## Build the PDF
@@ -66,6 +68,7 @@ node --check Milo_Prototype/make_contact_sheet.js
 node --check Milo_Prototype/build_prototype.js
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
+python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3_plain.py
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
 python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
 python3 -m unittest discover -s tests -v

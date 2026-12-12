@@ -25,6 +25,7 @@ jobs:
           node --check Milo_Prototype/build_prototype.js
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v2.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3.py
+          python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/generate_v3_plain.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/make_pdf.py
           python3 -m py_compile Coloring_Books/Milo_36_Page_Prototype/preflight.py
       - name: Unit checks
