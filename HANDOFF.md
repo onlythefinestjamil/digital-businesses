@@ -6,7 +6,7 @@ For the next agent (Hermes). Owner: Jamil Mateen Johnson (Momentum Labs / Illust
 
 A coloring-book prototype for **Milo the Axolotl** (ages 4–6), plus two older drafts. It is not a mobile app and not a website. There is no login, no payment code, and no store project.
 
-The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages from `generate_v3.py` (36 plus a Born to Swim bonus) and `Milo_Coloring_Book_v3_FULL.pdf`. `generate_v2.py` is the previous 36-page draft. `Milo_Prototype/` is the first 36-page interior. `Coloring_Books/Milo_the_Axolotl/` is an early sprint with 5 drawings.
+The current interior is `Coloring_Books/Milo_36_Page_Prototype/`: 37 SVG pages from `generate_v3.py` (36 plus a Born to Swim bonus) and `Milo_Coloring_Book_v3_FULL.pdf`. `generate_v2.py` is the previous 36-page draft. `Milo_Prototype/` is the first 36-page interior. `Coloring_Books/Milo_the_Axolotl/` is an archived early sprint with 5 drawings. See `ARCHIVED.md`. The files stay in the tree.
 
 ## Stack
 
@@ -110,7 +110,7 @@ The first GitHub Actions run of `check` failed on `test_pdf_build_refuses_a_miss
 
 ### P1 — should fix
 
-1. Early sprint: 32 of 36 manifest rows are still pending. The review sheet only shows the 5 files that exist. v3 supersedes that folder, but the folder is easy to mistake for the book.
+1. Early sprint: archived, not deleted. 32 of 36 manifest rows were never drawn. `Coloring_Books/Milo_the_Axolotl/ARCHIVED.md` says the working interior is v3 and that shipping v3 is still Jamil's decision. The review sheet still shows the 5 files that exist.
 2. v2 seaweed and similar floor drawings used to root on the margin. Fixed. v1, v2, and v3 page art now stays inside the 0.5in safe box, including the stroke. `tests/svg_bounds.py` enforces that on every numbered page. Text (titles, instructions, page numbers) is not part of that ink check. Contact sheets are previews, not pages. The early sprint sketches are not letter-size interiors and are not in that test.
 3. No caregiver readability test of the instructions. Already listed in `Milo_QA_Checklist.md`.
 4. Activity pages were visually plain. A scenery pass added shores, plants, clouds, and shells on the sparse pages, and the rainbow trace is now a 2pt dashed arc. Regions stay large. `generate_v3_plain.py` still writes the pre-scenery art to `pages_v3_plain/` (gitignored). The review sheet is `Coloring_Books/Milo_36_Page_Prototype/review/index.html`. A human illustrator pass is still open. Inner marks at 0.72pt were left alone so the pupils do not fill in.
@@ -141,7 +141,7 @@ Every item from the attached audit, checked against the repo rather than trusted
 | v3 flower stems cross the footer (y=3250). | True. | Fixed. Stems end at y=2350. Other floor art that crossed the instruction was lifted. |
 | Generators write only a hardcoded Windows path. | True, both generators. | Fixed. Output is beside the script. |
 | Review images 404, 5/5. | True. `index.html` looked in its own folder. Files are in `../source/`. | Fixed. |
-| Manifest: 31 pages still pending. | Wrong count. 4 rows are Done, 32 are Pending. The fifth SVG is the turnaround, not a page row. | Documented in the manifest. The 32 pages are still undrawn. |
+| Manifest: 31 pages still pending. | Wrong count. 4 rows are Done, 32 are Pending. The fifth SVG is the turnaround, not a page row. | The folder is archived and the 32 pages stay undrawn. Nothing was deleted. |
 | Answer key says 10 leaves; art has 9. Digits inherit stroke-width 9. | True. Nine `l` commands. The digit `<text>` sat inside the stroked group. | Fixed. 10 leaves, `stroke="none"` on the digits. |
 | v1 page 18 choices are unlabeled icons. | True. | Fixed. Labels: listen, share, push. |
 | `make_pdf.py` still saves if a page is missing. No dependency file. | True. | Fixed. Fail closed. `requirements.txt` added. |

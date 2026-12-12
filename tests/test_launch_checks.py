@@ -161,6 +161,20 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_early_sprint_is_archived_and_kept(self):
+        folder = ROOT / "Coloring_Books" / "Milo_the_Axolotl"
+        note = (folder / "ARCHIVED.md").read_text(encoding="utf-8").lower()
+        self.assertIn("archived", note)
+        self.assertIn("do not delete", note)
+        for name in (
+            "cover.svg",
+            "p02_ownership.svg",
+            "p03_intro.svg",
+            "p08_count_bubbles.svg",
+            "character_turnaround.svg",
+        ):
+            self.assertTrue((folder / "source" / name).is_file(), name)
+
     def test_review_images_exist(self):
         html_path = ROOT / "Coloring_Books" / "Milo_the_Axolotl" / "review" / "index.html"
         html = html_path.read_text(encoding="utf-8")

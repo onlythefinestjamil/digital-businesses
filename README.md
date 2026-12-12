@@ -9,7 +9,7 @@ This repository is not a mobile app. There is no App Store or Play Store project
 | Path | What it is |
 | --- | --- |
 | `Coloring_Books/Milo_36_Page_Prototype/` | Current book. `generate_v3.py` writes `pages_v3/`. `generate_v2.py` is the previous 36-page draft. |
-| `Coloring_Books/Milo_the_Axolotl/` | Early sprint. Five source drawings and a review sheet. 32 of 36 manifest rows are still undrawn. |
+| `Coloring_Books/Milo_the_Axolotl/` | Archived early sprint. Five drawings kept on disk. 32 manifest rows were never drawn. See `ARCHIVED.md`. |
 | `Milo_Prototype/` | First 36-page interior, activity key, and QA notes. |
 
 ## Requirements
