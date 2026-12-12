@@ -63,18 +63,15 @@ def check_svgs(pages_dir, total=TOTAL):
             errors.append(f"{os.path.basename(path)} art leaves the 0.5in safe area: {outside[:3]}")
         for weight in stroke_weights(root):
             weights.add(weight)
+            # 1pt inner marks, 1.5pt guides, 2pt outlines. Under 1pt fails.
             if weight > 2.5:
                 errors.append(f"{os.path.basename(path)} stroke {weight}pt is above the 2pt outline")
-            elif weight < 0.25:
-                errors.append(f"{os.path.basename(path)} stroke {weight}pt will not print")
+            elif weight < 0.95:
+                errors.append(
+                    f"{os.path.basename(path)} stroke {weight}pt is under the 1pt inner-mark minimum"
+                )
     if found != total:
         errors.append(f"page count {found} / {total}")
-    thin = sorted(w for w in weights if w < 1.25)
-    if thin:
-        warnings.append(
-            "strokes under 1.25pt (inner detail, not the 2pt outline): "
-            + ", ".join(f"{w:g}pt" for w in thin)
-        )
     return {
         "errors": errors,
         "warnings": warnings,

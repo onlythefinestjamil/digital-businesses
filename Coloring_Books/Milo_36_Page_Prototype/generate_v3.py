@@ -17,8 +17,11 @@ def pt(points):
 
 # 2pt is the heaviest outline that keeps the gill fronds as separate
 # coloring regions. A literal 4pt stroke fuses those fronds.
-SW = pt(2)          # 8.33 canvas units
+SW = pt(2)          # 8.33 canvas units. Outline. Do not go thicker without a redraw.
 GUIDE = pt(1.5)     # dotted activity guides
+# Inner marks: pupils, highlights, spots. 1pt is the lightest stroke
+# preflight accepts. The old value was 3 canvas units, about 0.72pt.
+INNER = pt(1)
 DASH = "48 32"
 SC = "#1a1a1a"
 # Lowest y for floor art. The instruction baseline is H - MARGIN - 60 (3090).
@@ -56,6 +59,9 @@ def eg():
     return '</g>'
 
 def circle(cx, cy, r, sw=SW):
+    # A 1pt stroke closes a circle whose radius is under about 0.5pt.
+    if sw == INNER:
+        r = max(float(r), INNER / 2 + pt(0.6))
     return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{SC}" stroke-width="{sw}" />'
 
 def ellipse(cx, cy, rx, ry, sw=SW):
@@ -114,8 +120,8 @@ def milo_full(cx, cy, scale=1.0, rotation=0):
     # Eyes — big circles with inner pupils
     s += circle(-r*0.35, -r*0.95, 25*scale)
     s += circle(r*0.35, -r*0.95, 25*scale)
-    s += circle(-r*0.35, -r*0.95, 12*scale, sw=3)
-    s += circle(r*0.35, -r*0.95, 12*scale, sw=3)
+    s += circle(-r*0.35, -r*0.95, 12*scale, sw=INNER)
+    s += circle(r*0.35, -r*0.95, 12*scale, sw=INNER)
     
     # Smile
     s += pth(f"M {-r*0.35} {-r*0.65} Q 0 {-r*0.45} {r*0.35} {-r*0.65}")
@@ -209,13 +215,13 @@ def bloop_droplet(cx, cy, scale=1.0, rotation=0):
     
     # Highlight bubble inside
     s += circle(-r*0.25, -r*0.2, r*0.2)
-    s += circle(-r*0.2, -r*0.15, r*0.1, sw=3)
+    s += circle(-r*0.2, -r*0.15, r*0.1, sw=INNER)
     
     # Eyes — big
     s += circle(-r*0.3, r*0.3, 16*scale)
     s += circle(r*0.3, r*0.3, 16*scale)
-    s += circle(-r*0.3, r*0.3, 8*scale, sw=3)
-    s += circle(r*0.3, r*0.3, 8*scale, sw=3)
+    s += circle(-r*0.3, r*0.3, 8*scale, sw=INNER)
+    s += circle(r*0.3, r*0.3, 8*scale, sw=INNER)
     
     # Smile — wide
     s += pth(f"M {-r*0.3} {r*0.55} Q 0 {r*0.75} {r*0.3} {r*0.55}")
@@ -250,15 +256,15 @@ def starfish(cx, cy, r, rotation=0):
         radius = r * 0.5 if i % 2 == 0 else r * 0.2
         inner_points.append((cx + math.cos(angle) * radius, cy + math.sin(angle) * radius))
     d2 = "M " + " L ".join(f"{p[0]:.0f} {p[1]:.0f}" for p in inner_points) + " Z"
-    s += pth(d2, sw=3)
+    s += pth(d2, sw=INNER)
     # Center dot
-    s += circle(cx, cy, r*0.1, sw=3)
+    s += circle(cx, cy, r*0.1, sw=INNER)
     # Spots on arms
     for i in range(5):
         angle = rotation + i * 2 * math.pi / 5
         x = cx + math.cos(angle) * r * 0.7
         y = cy + math.sin(angle) * r * 0.7
-        s += circle(int(x), int(y), r*0.06, sw=3)
+        s += circle(int(x), int(y), r*0.06, sw=INNER)
     return s
 
 def seaweed(cx, base_y, height=500, wave_count=5, width=80):
@@ -312,9 +318,9 @@ def coral(cx, cy, scale=1.0):
     s += circle(int(cx - r*0.7), int(cy - r*0.4), 15*scale)
     s += circle(int(cx + r*0.7), int(cy - r*0.4), 15*scale)
     # Polyp dots on base
-    s += circle(int(cx - r*0.3), int(cy + r*0.4), 8*scale, sw=3)
-    s += circle(int(cx), int(cy + r*0.5), 8*scale, sw=3)
-    s += circle(int(cx + r*0.3), int(cy + r*0.4), 8*scale, sw=3)
+    s += circle(int(cx - r*0.3), int(cy + r*0.4), 8*scale, sw=INNER)
+    s += circle(int(cx), int(cy + r*0.5), 8*scale, sw=INNER)
+    s += circle(int(cx + r*0.3), int(cy + r*0.4), 8*scale, sw=INNER)
     return s
 
 def fish(cx, cy, scale=1.0, flip=False):
@@ -328,7 +334,7 @@ def fish(cx, cy, scale=1.0, flip=False):
     s += pth(f"M {-r*0.4*dir} 0 L {-r*0.9*dir} {-r*0.5} L {-r*0.7*dir} 0 L {-r*0.9*dir} {r*0.5} Z")
     # Eye
     s += circle(int(r*0.5*dir), int(-r*0.15), 12*scale)
-    s += circle(int(r*0.5*dir), int(-r*0.15), 5*scale, sw=3)
+    s += circle(int(r*0.5*dir), int(-r*0.15), 5*scale, sw=INNER)
     # Fin
     s += pth(f"M {r*0.1*dir} {-r*0.4} Q {r*0.2*dir} {-r*0.7} {r*0.4*dir} {-r*0.5}")
     # Scales — arc lines
@@ -347,8 +353,8 @@ def rock(cx, cy, scale=1.0):
     s += pth(f"M {cx-r} {cy} Q {cx-r*1.2} {cy-r*0.6} {cx-r*0.5} {cy-r} Q {cx} {cy-r*1.1} {cx+r*0.5} {cy-r} Q {cx+r*1.2} {cy-r*0.6} {cx+r} {cy} Z")
     s += pth(f"M {cx-r*0.7} {cy-r*0.5} Q {cx-r*0.3} {cy-r*0.8} {cx+r*0.2} {cy-r*0.6}")
     s += pth(f"M {cx-r*0.3} {cy-r*0.3} Q {cx+r*0.2} {cy-r*0.5} {cx+r*0.5} {cy-r*0.2}")
-    s += circle(int(cx-r*0.4), int(cy-r*0.3), 15*scale, sw=3)
-    s += circle(int(cx+r*0.3), int(cy-r*0.4), 12*scale, sw=3)
+    s += circle(int(cx-r*0.4), int(cy-r*0.3), 15*scale, sw=INNER)
+    s += circle(int(cx+r*0.3), int(cy-r*0.4), 12*scale, sw=INNER)
     return s
 
 def shell(cx, cy, scale=1.0):
@@ -360,7 +366,7 @@ def shell(cx, cy, scale=1.0):
     for i in range(5):
         offset = (i - 2) * r * 0.3
         s += pth(f"M {cx} {cy-r} Q {cx+offset} {cy-r*0.3} {cx+offset*0.8} {cy+r*0.5}")
-    s += circle(int(cx), int(cy+r*0.6), r*0.15, sw=3)
+    s += circle(int(cx), int(cy+r*0.6), r*0.15, sw=INNER)
     return s
 
 def bubbles(cx, cy, count=8, spread=300):
@@ -374,13 +380,13 @@ def bubbles(cx, cy, count=8, spread=300):
         r = 25 + 20 * (i % 3)
         s += circle(int(x), int(y), r)
         # Inner highlight circle
-        s += circle(int(x - r*0.3), int(y - r*0.3), r*0.2, sw=3)
+        s += circle(int(x - r*0.3), int(y - r*0.3), r*0.2, sw=INNER)
     return s
 
 def sun(cx, cy, r=200):
     """Sun with rays."""
     s = circle(cx, cy, r)
-    s += circle(cx, cy, r*0.6, sw=3)
+    s += circle(cx, cy, r*0.6, sw=INNER)
     # Rays
     for i in range(12):
         angle = i * math.pi / 6
@@ -577,8 +583,8 @@ def p08():
     numbers = [(500, 600, 120), (1300, 550, 100), (800, 950, 140), (1800, 1000, 110), (600, 1400, 130)]
     for i, (x, y, r) in enumerate(numbers, 1):
         s += circle(x, y, r)
-        s += circle(x, y, r*0.6, sw=3)
-        s += circle(x - r*0.2, y - r*0.2, r*0.15, sw=3)
+        s += circle(x, y, r*0.6, sw=INNER)
+        s += circle(x - r*0.2, y - r*0.2, r*0.15, sw=INNER)
         s += text(x, y + r + 80, str(i), 40)
     # Shore and plants, not extra bubbles, so the count stays five.
     s += sand_floor(0)
@@ -648,7 +654,7 @@ def p12():
         x = W//2 + math.cos(angle) * 450
         y = H//3 + math.sin(angle) * 400
         s += circle(int(x), int(y), 60 + 20*(i%2))
-        s += circle(int(x), int(y), 40, sw=3)
+        s += circle(int(x), int(y), 40, sw=INNER)
     s += milo_full(W//2, 3*H//4, 0.8)
     s += wave_line(MARGIN, H-430, W-2*MARGIN, 50, 5)
     s += wave_line(MARGIN, H-380, W-2*MARGIN, 30, 6)
@@ -720,7 +726,7 @@ def p16():
         x = 300 + i * 350
         y = 2150
         s += circle(x, y, 80)
-        s += circle(x, y, 40, sw=3)
+        s += circle(x, y, 40, sw=INNER)
         # Petals
         for j in range(6):
             angle = j * math.pi / 3
@@ -793,7 +799,7 @@ def p19():
             x = 350 + j * 200
             r = 60 + 10*(j%2)
             s += circle(x, y - 20, r)
-            s += circle(x - r*0.3, y - 20 - r*0.3, r*0.2, sw=3)
+            s += circle(x - r*0.3, y - 20 - r*0.3, r*0.2, sw=INNER)
     # Plants only. Extra circles would change the count.
     s += wave_line(MARGIN, ART_BOTTOM - 40, W - 2 * MARGIN, 14, 5)
     s += seaweed(1900, ART_BOTTOM - 20, 420, 4, 60)
@@ -806,8 +812,8 @@ def p20():
     """Big and small — comparison."""
     s = header("BIG AND SMALL")
     s += circle(W//3, H//3, 250)
-    s += circle(W//3, H//3, 150, sw=3)
-    s += circle(W//3, H//3, 50, sw=3)
+    s += circle(W//3, H//3, 150, sw=INNER)
+    s += circle(W//3, H//3, 50, sw=INNER)
     s += milo_full(2*W//3, H//3, 1.5)
     s += milo_full(2*W//3, 2*H//3, 0.7)
     s += starfish(300, 3*H//4, 120, 0)
@@ -854,14 +860,14 @@ def p23():
     """Find the shapes — mixed."""
     s = header("FIND THE SHAPES!")
     s += circle(400, 600, 120)
-    s += circle(400, 600, 60, sw=3)
+    s += circle(400, 600, 60, sw=INNER)
     s += starfish(1800, 600, 120, 0)
     s += rect(300, 900, 250, 250)
-    s += rect(350, 950, 150, 150, sw=3)
+    s += rect(350, 950, 150, 150, sw=INNER)
     s += pth(f"M 1700 1000 L 1900 1200 L 1500 1200 Z")
-    s += pth(f"M 1750 1050 L 1850 1170 L 1550 1170 Z", sw=3)
+    s += pth(f"M 1750 1050 L 1850 1170 L 1550 1170 Z", sw=INNER)
     s += circle(800, 1700, 90)
-    s += circle(800, 1700, 45, sw=3)
+    s += circle(800, 1700, 45, sw=INNER)
     s += starfish(1500, 1800, 100, 0.5)
     s += starfish(1500, 1800, 50, 0.5)
     s += fish(600, H//4, 0.6)
@@ -879,11 +885,11 @@ def p24():
     s += rect(W//2-250, H//2+50, 500, 20)
     # Treasure — gems
     s += circle(W//2-120, H//2+80, 50)
-    s += circle(W//2-120, H//2+80, 25, sw=3)
+    s += circle(W//2-120, H//2+80, 25, sw=INNER)
     s += circle(W//2+80, H//2+90, 45)
-    s += circle(W//2+80, H//2+90, 22, sw=3)
+    s += circle(W//2+80, H//2+90, 22, sw=INNER)
     s += circle(W//2+20, H//2+130, 35)
-    s += circle(W//2+20, H//2+130, 15, sw=3)
+    s += circle(W//2+20, H//2+130, 15, sw=INNER)
     s += starfish(W//2-200, H//2+120, 40, 0)
     s += starfish(W//2+200, H//2+130, 35, 0.4)
     s += milo_full(W//2, H//4, 0.8)
@@ -918,7 +924,7 @@ def p26():
     s += text(300, 600, "3 = Yellow", 36)
     # Items
     s += circle(1200, 700, 150)
-    s += circle(1200, 700, 75, sw=3)
+    s += circle(1200, 700, 75, sw=INNER)
     s += text(1150, 720, "1", 40)
     s += seaweed(1600, 1200, 400)
     s += text(1550, 900, "2", 40)
@@ -964,8 +970,8 @@ def p28():
             y = 1200
         r = 70 + 15 * (i % 3)
         s += circle(x, y, r)
-        s += circle(x, y, r*0.6, sw=3)
-        s += circle(x - r*0.3, y - r*0.3, r*0.2, sw=3)
+        s += circle(x, y, r*0.6, sw=INNER)
+        s += circle(x - r*0.3, y - r*0.3, r*0.2, sw=INNER)
         s += text(x, y - r - 30, str(i), 36)
     s += milo_full(W//2, H-500, 0.5)
     s += instr("Count and color all ten!")
@@ -1053,7 +1059,7 @@ def p32():
         s += starfish(x, y, 25, i*0.3)
     s += milo_full(W//2, 2*H//3, 1.2)
     s += circle(W//4, H//3, 150)
-    s += circle(W//4, H//3, 80, sw=3)
+    s += circle(W//4, H//3, 80, sw=INNER)
     s += bubbles(W//2, 3*H//4, 4, 100)
     s += sand_floor(0)
     s += instr("Color the stars. Goodnight, Milo!")
@@ -1070,7 +1076,7 @@ def p33():
         s += starfish(x, y, 22, i*0.2)
     s += tula_snail(W//2, 2*H//3, 1.5)
     s += circle(3*W//4, H//3, 120)
-    s += circle(3*W//4, H//3, 60, sw=3)
+    s += circle(3*W//4, H//3, 60, sw=INNER)
     s += bubbles(W//4, 3*H//4, 4, 100)
     s += sand_floor(1)
     s += shell(420, 2500, 0.9)
@@ -1088,7 +1094,7 @@ def p34():
         s += starfish(x, y, 25, i*0.4)
     s += bloop_droplet(W//2, 2*H//3, 2.0)
     s += circle(W//4, H//3, 100)
-    s += circle(W//4, H//3, 50, sw=3)
+    s += circle(W//4, H//3, 50, sw=INNER)
     s += bubbles(W//2, 3*H//4, 4, 100)
     s += sand_floor(2)
     s += ellipse(W // 2, 2500, 180, 70)
@@ -1108,7 +1114,7 @@ def p35():
     s += tula_snail(2*W//3, 2*H//3+100, 0.8)
     s += bloop_droplet(W//2, H//2+50, 0.8)
     s += circle(W//4, H//4-100, 80)
-    s += circle(W//4, H//4-100, 40, sw=3)
+    s += circle(W//4, H//4-100, 40, sw=INNER)
     s += wave_line(MARGIN, H-380, W-2*MARGIN, 30, 4)
     s += shell(500, 2680, 0.7)
     s += shell(W // 2, 2720, 0.8)
@@ -1156,8 +1162,8 @@ def milo_with_shirt(cx, cy, scale=1.0, rotation=0):
     # Eyes + smile
     s += circle(-r*0.35, -r*0.95, 25*scale)
     s += circle(r*0.35, -r*0.95, 25*scale)
-    s += circle(-r*0.35, -r*0.95, 12*scale, sw=3)
-    s += circle(r*0.35, -r*0.95, 12*scale, sw=3)
+    s += circle(-r*0.35, -r*0.95, 12*scale, sw=INNER)
+    s += circle(r*0.35, -r*0.95, 12*scale, sw=INNER)
     s += pth(f"M {-r*0.35} {-r*0.65} Q 0 {-r*0.45} {r*0.35} {-r*0.65}")
 
     # Body (behind shirt)
