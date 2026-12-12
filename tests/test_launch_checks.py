@@ -161,6 +161,25 @@ class LaunchChecks(unittest.TestCase):
         self.assertIn('"pages_v3"', current)
         self.assertNotIn("pages_v3_plain", current)
 
+    def test_caregiver_lines_are_short_and_the_note_is_a_draft(self):
+        mod = load_module("generate_v3_words", V3_DIR / "generate_v3.py")
+        starters = ("Color ", "Count ", "Trace ", "Match ", "Draw ", "Find ", "Connect ")
+        for fn in mod.ALL_PAGES:
+            svg = fn()
+            line = re.search(r'y="3090"[^>]*>([^<]+)</text>', svg)
+            if line is None:
+                self.assertEqual(fn.__name__, "p01")
+                continue
+            words = line.group(1)
+            self.assertLessEqual(len(words), 42, words)
+            self.assertTrue(words.startswith(starters), words)
+        note = V3_DIR / "drafts" / "caregiver_note.svg"
+        self.assertTrue(note.is_file())
+        self.assertFalse((V3_DIR / "pages_v3" / "page_38.svg").exists())
+        root = ET.parse(note).getroot()
+        self.assertEqual(ink_violations(root)[0], [])
+        self.assertIn("FOR THE GROWN-UP", note.read_text(encoding="utf-8"))
+
     def test_color_by_number_labels_sit_inside_their_shapes(self):
         pages = [
             V3_DIR / "pages_v3" / "page_26.svg",
@@ -181,6 +200,7 @@ class LaunchChecks(unittest.TestCase):
             "coppa-kids-privacy-checklist.md",
             "print-vs-app.md",
             "printer-spec-questionnaire.md",
+            "caregiver-note-draft.md",
         ):
             text = (docs / name).read_text(encoding="utf-8")
             self.assertGreater(len(text), 200, name)

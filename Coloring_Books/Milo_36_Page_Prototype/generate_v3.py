@@ -486,7 +486,7 @@ def p02():
     s += bubbles(3*W//4, 2*H//3, 6, 200)
     s += starfish(200, H-300, 80)
     s += starfish(W-200, H-300, 80, 0.4)
-    s += instr("Color Milo's gills, spots, and tail fin!")
+    s += instr("Color Milo.")
     s += page_num(2)
     return svg_page(s, 2)
 
@@ -497,7 +497,7 @@ def p03():
     s += bubbles(W//3, 3*H//4, 5, 150)
     s += shell(W-400, H//2 + 200, 1.0)
     s += shell(W-600, H//2 + 400, 0.7)
-    s += instr("Color Tula's swirly shell!")
+    s += instr("Color Tula's shell.")
     s += page_num(3)
     return svg_page(s, 3)
 
@@ -509,7 +509,7 @@ def p04():
     s += bubbles(2*W//3, 3*H//4, 5, 200)
     s += wave_line(MARGIN, ART_BOTTOM - 120, W-2*MARGIN, 40, 5)
     s += wave_line(MARGIN, ART_BOTTOM - 70, W-2*MARGIN, 30, 6)
-    s += instr("Color Bloop and his bubble friends!")
+    s += instr("Color Bloop.")
     s += page_num(4)
     return svg_page(s, 4)
 
@@ -524,7 +524,7 @@ def p05():
     s += seaweed(W-200, H-380, 300)
     s += starfish(300, H-350, 70)
     s += starfish(W-300, H-350, 70, 0.2)
-    s += instr("Milo, Tula, and Bloop are best friends!")
+    s += instr("Color the three friends.")
     s += page_num(5)
     return svg_page(s, 5)
 
@@ -553,7 +553,7 @@ def p06():
     s += fish(400, 800, 0.8)
     s += fish(W-500, 1000, 0.7, True)
     s += fish(600, H-600, 0.6)
-    s += instr("Color Milo's underwater home!")
+    s += instr("Color Milo's home.")
     s += page_num(6)
     return svg_page(s, 6)
 
@@ -573,7 +573,7 @@ def p07():
     s += bubbles(W//2, 3*H//4, 8, 300)
     s += starfish(200, H-300, 80)
     s += starfish(W-200, H-300, 70, 0.4)
-    s += instr("So many colors in the coral reef!")
+    s += instr("Color the coral.")
     s += page_num(7)
     return svg_page(s, 7)
 
@@ -590,7 +590,7 @@ def p08():
     s += sand_floor(0)
     s += corner_kelp(260)
     s += milo_full(W // 2, 2300, 0.55)
-    s += instr("Count and color each bubble!")
+    s += instr("Count the bubbles. Color them.")
     s += page_num(8)
     return svg_page(s, 8)
 
@@ -604,7 +604,7 @@ def p09():
     s += starfish(W-300, 3*H//4, 160, 0.2)
     s += milo_full(W//2, H//4, 0.6)
     s += bubbles(W//2, ART_BOTTOM - 450, 5, 150)
-    s += instr("Color the starfish. How many arms?")
+    s += instr("Color the starfish.")
     s += page_num(9)
     return svg_page(s, 9)
 
@@ -619,7 +619,7 @@ def p10():
     s += coral(W-400, H-430, 0.8)
     s += fish(600, H//2, 0.5)
     s += fish(W-600, 2*H//3, 0.5, True)
-    s += instr("Color the wavy seaweed garden!")
+    s += instr("Color the seaweed.")
     s += page_num(10)
     return svg_page(s, 10)
 
@@ -640,7 +640,7 @@ def p11():
         y = H//2 + math.sin(i) * 100
         s += starfish(int(x), int(y), 40, i*0.3)
     s += bubbles(W//2, 3*H//4, 5, 150)
-    s += instr("Trace the dotted line. Help Milo find the star!")
+    s += instr("Trace the dotted line.")
     s += page_num(11)
     return svg_page(s, 11)
 
@@ -658,7 +658,7 @@ def p12():
     s += milo_full(W//2, 3*H//4, 0.8)
     s += wave_line(MARGIN, H-430, W-2*MARGIN, 50, 5)
     s += wave_line(MARGIN, H-380, W-2*MARGIN, 30, 6)
-    s += instr("Color the splash. SPLASH!")
+    s += instr("Color the splash.")
     s += page_num(12)
     return svg_page(s, 12)
 
@@ -680,7 +680,7 @@ def p13():
     s += bubbles(W//2, ART_BOTTOM - 450, 5, 150)
     s += sand_floor(1)
     s += corner_kelp(240)
-    s += instr("Draw a line to match the same shapes!")
+    s += instr("Match the shapes.")
     s += page_num(13)
     return svg_page(s, 13)
 
@@ -694,7 +694,7 @@ def p14():
     s += seaweed(W-200, H-380, 400)
     s += coral(W-400, H-430, 0.8)
     s += rock(300, H-380, 0.7)
-    s += instr("Color the friendly fish!")
+    s += instr("Color the fish.")
     s += page_num(14)
     return svg_page(s, 14)
 
@@ -713,7 +713,7 @@ def p15():
     s += fish(W-400, 2*H//3, 0.5, True)
     s += sand_floor(2)
     s += corner_kelp(220)
-    s += instr("Color each layer a different shade!")
+    s += instr("Color each ring.")
     s += page_num(15)
     return svg_page(s, 15)
 
@@ -738,7 +738,7 @@ def p16():
         # Leaf
         s += ellipse(x-40, y+150, 30, 15)
         s += ellipse(x+40, y+170, 30, 15)
-    s += instr("Color Tula's flower garden!")
+    s += instr("Color the flowers.")
     s += page_num(16)
     return svg_page(s, 16)
 
@@ -764,7 +764,7 @@ def p17():
     s += sand_floor(0)
     s += corner_kelp(300)
     s += shell(W // 2, 2000, 1.1)
-    s += instr("Draw the next shape in each pattern!")
+    s += instr("Draw the next shape.")
     s += page_num(17)
     return svg_page(s, 17)
 
@@ -785,7 +785,7 @@ def p18():
     s += coral(600, H-430, 0.8)
     s += coral(W-600, H-430, 0.8)
     s += rock(W//2, H-330, 0.6)
-    s += instr("Color everyone on their adventure!")
+    s += instr("Color the friends.")
     s += page_num(18)
     return svg_page(s, 18)
 
@@ -804,7 +804,7 @@ def p19():
     s += wave_line(MARGIN, ART_BOTTOM - 40, W - 2 * MARGIN, 14, 5)
     s += seaweed(1900, ART_BOTTOM - 20, 420, 4, 60)
     s += seaweed(2200, ART_BOTTOM - 20, 300, 4, 56)
-    s += instr("Color the right number of circles!")
+    s += instr("Color the circles.")
     s += page_num(19)
     return svg_page(s, 19)
 
@@ -819,7 +819,7 @@ def p20():
     s += starfish(300, 3*H//4, 120, 0)
     s += starfish(W-300, 3*H//4, 60, 0.3)
     s += bubbles(W//2, ART_BOTTOM - 450, 5, 150)
-    s += instr("Color the big and small friends!")
+    s += instr("Color the big one and the small one.")
     s += page_num(20)
     return svg_page(s, 20)
 
@@ -836,7 +836,7 @@ def p21():
     s += bubbles(3*W//4, 2*H//3, 5, 150)
     s += seaweed(300, H-380, 300)
     s += seaweed(W-300, H-380, 300)
-    s += instr("Trace each arc and color your rainbow!")
+    s += instr("Trace the rainbow.")
     s += page_num(21)
     return svg_page(s, 21)
 
@@ -852,7 +852,7 @@ def p22():
     s += rect(MARGIN + frame + 30, box_top + 30, W - 2 * (MARGIN + frame) - 60, box_h - 60, sw=GUIDE, dash=DASH)
     s += bubbles(W//4, H//3, 4, 100)
     s += bubbles(3*W//4, H//3, 4, 100)
-    s += instr("Draw Tula and Bloop in the box!")
+    s += instr("Draw two friends in the box.")
     s += page_num(22)
     return svg_page(s, 22)
 
@@ -872,7 +872,7 @@ def p23():
     s += starfish(1500, 1800, 50, 0.5)
     s += fish(600, H//4, 0.6)
     s += fish(W-600, H-400, 0.6, True)
-    s += instr("Color all the circles and stars!")
+    s += instr("Color the circles and stars.")
     s += page_num(23)
     return svg_page(s, 23)
 
@@ -894,7 +894,7 @@ def p24():
     s += starfish(W//2+200, H//2+130, 35, 0.4)
     s += milo_full(W//2, H//4, 0.8)
     s += bubbles(W//2, 3*H//4, 6, 200)
-    s += instr("Color Milo's treasure gems!")
+    s += instr("Color the gems.")
     s += page_num(24)
     return svg_page(s, 24)
 
@@ -912,7 +912,7 @@ def p25():
     s += shell(1900, 1750, 1.0)
     s += shell(2150, 1680, 0.75)
     s += rock(480, 1750, 0.7)
-    s += instr("Connect 1-2-3-4-5-6-7!")
+    s += instr("Connect the dots.")
     s += page_num(25)
     return svg_page(s, 25)
 
@@ -949,7 +949,7 @@ def p26():
     s += numbered_region(starfish(500, 1700, 90, 0.3), "3", 500, 1700, 36)
     # A point in the fish body, not on the outline.
     s += numbered_region(fish(1500, 1700, 0.6), "1", 1512, 1700, 36)
-    s += instr("Color by the numbers!")
+    s += instr("Color by number.")
     s += page_num(26)
     return svg_page(s, 26)
 
@@ -965,7 +965,7 @@ def p27():
     s += starfish(300, H-300, 70, 0)
     s += starfish(W-300, H-300, 70, 0.4)
     s += bubbles(W//2, H-400, 5, 150)
-    s += instr("Color the music notes!")
+    s += instr("Color the notes.")
     s += page_num(27)
     return svg_page(s, 27)
 
@@ -985,7 +985,7 @@ def p28():
         s += circle(x - r*0.3, y - r*0.3, r*0.2, sw=INNER)
         s += text(x, y - r - 30, str(i), 36)
     s += milo_full(W//2, H-500, 0.5)
-    s += instr("Count and color all ten!")
+    s += instr("Count to ten. Color them.")
     s += page_num(28)
     return svg_page(s, 28)
 
@@ -1012,7 +1012,7 @@ def p29():
     s += sand_floor(1)
     s += rock(420, 2780, 0.6)
     s += rock(W - 420, 2760, 0.55)
-    s += instr("Draw a path through the maze!")
+    s += instr("Find the path.")
     s += page_num(29)
     return svg_page(s, 29)
 
@@ -1040,7 +1040,7 @@ def p30():
     s += rock(W-600, H-330, 0.5)
     s += shell(W//4, H-300, 0.8)
     s += shell(3*W//4, H-300, 0.6)
-    s += instr("Color the biggest party ever!")
+    s += instr("Color the party.")
     s += page_num(30)
     return svg_page(s, 30)
 
@@ -1056,7 +1056,7 @@ def p31():
     s += bubbles(W//2, 3*H//4, 6, 200)
     s += seaweed(200, H-330, 200)
     s += seaweed(W-200, H-330, 200)
-    s += instr("Color the setting sun!")
+    s += instr("Color the sun.")
     s += page_num(31)
     return svg_page(s, 31)
 
@@ -1073,7 +1073,7 @@ def p32():
     s += circle(W//4, H//3, 80, sw=INNER)
     s += bubbles(W//2, 3*H//4, 4, 100)
     s += sand_floor(0)
-    s += instr("Color the stars. Goodnight, Milo!")
+    s += instr("Color the stars. Good night, Milo.")
     s += page_num(32)
     return svg_page(s, 32)
 
@@ -1091,7 +1091,7 @@ def p33():
     s += bubbles(W//4, 3*H//4, 4, 100)
     s += sand_floor(1)
     s += shell(420, 2500, 0.9)
-    s += instr("Color the stars. Goodnight, Tula!")
+    s += instr("Color the stars. Good night, Tula.")
     s += page_num(33)
     return svg_page(s, 33)
 
@@ -1109,7 +1109,7 @@ def p34():
     s += bubbles(W//2, 3*H//4, 4, 100)
     s += sand_floor(2)
     s += ellipse(W // 2, 2500, 180, 70)
-    s += instr("Color the stars. Goodnight, Bloop!")
+    s += instr("Color the stars. Good night, Bloop.")
     s += page_num(34)
     return svg_page(s, 34)
 
@@ -1130,7 +1130,7 @@ def p35():
     s += shell(500, 2680, 0.7)
     s += shell(W // 2, 2720, 0.8)
     s += shell(W - 500, 2680, 0.65)
-    s += instr("Shhh... everyone is sleeping.")
+    s += instr("Color the sleeping friends.")
     s += page_num(35)
     return svg_page(s, 35)
 
@@ -1146,7 +1146,7 @@ def p36():
     s += starfish(W-MARGIN-100, 3*H//4, 50, 0.3)
     s += seaweed(MARGIN+80, H-380, 200)
     s += seaweed(W-MARGIN-80, H-380, 200)
-    s += instr("Draw your own adventure with Milo!")
+    s += instr("Draw your own picture.")
     s += page_num(36)
     return svg_page(s, 36)
 
@@ -1258,7 +1258,7 @@ def p37_born_to_swim():
     s += seaweed(220, H - 390, 380, 5, 70)
     s += seaweed(W - 220, H - 390, 420, 6, 75)
     s += wave_line(MARGIN, H - 320, W - 2*MARGIN, 28, 5)
-    s += instr("Color Milo's shirt and the words!")
+    s += instr("Color the shirt and the words.")
     s += page_num(37)
     return svg_page(s, 37)
 
@@ -1268,9 +1268,34 @@ ALL_PAGES = [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10,
              p21, p22, p23, p24, p25, p26, p27, p28, p29, p30,
              p31, p32, p33, p34, p35, p36, p37_born_to_swim]
 
+def caregiver_note():
+    """Draft page for a grown-up. Not part of the 37-page PDF."""
+    lines = (
+        "This book is for ages 4 to 6.",
+        "Read the line at the bottom of each page.",
+        "Sit with your child.",
+        "Let them pick the colors.",
+        "There is no wrong color.",
+        "Some pages say count, trace, or draw.",
+        "Stay on the page. Have fun.",
+    )
+    s = header("FOR THE GROWN-UP")
+    y = 700
+    for line in lines:
+        s += text(W // 2, y, line, 40)
+        y += 140
+    return svg_page(s, 0)
+
+
 if __name__ == "__main__":
     output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages_v3")
     os.makedirs(output_dir, exist_ok=True)
+    draft_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "drafts")
+    os.makedirs(draft_dir, exist_ok=True)
+    draft_path = os.path.join(draft_dir, "caregiver_note.svg")
+    with open(draft_path, "w", encoding="utf-8") as handle:
+        handle.write(caregiver_note())
+    print(f"  draft caregiver note — {draft_path}")
     
     for i, fn in enumerate(ALL_PAGES, 1):
         filepath = os.path.join(output_dir, f"page_{i:02d}.svg")
