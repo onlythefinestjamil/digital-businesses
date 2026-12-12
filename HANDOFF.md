@@ -55,7 +55,7 @@ After this pass:
 | --- | --- |
 | `node --check` on 4 Node scripts (added `build_prototype.js`) | Pass |
 | `python3 -m py_compile` on the 3 Python scripts | Pass |
-| `python3 -m unittest discover -s tests -v` | 21 tests, pass. Includes margins, embedded fonts, 1pt inner marks, color-by-number labels, short caregiver lines, and the review checklist. |
+| `python3 -m unittest discover -s tests -v` | 23 tests, pass. Includes margins, embedded fonts, 1pt inner marks, 4pt gill samples, trim geometry, the cover template, and color-by-number labels. |
 | `make_pdf.py` | 37/37 pages, exit 0. Missing pages now exit 1 and do not write a PDF. |
 | `pip-audit -r requirements.lock --disable-pip` | No known vulnerabilities. `requirements.lock` hash-pins the direct pins and the transitive tree (charset-normalizer, cssselect2, lxml, pillow, tinycss2, webencodings, plus reportlab and svglib). |
 | `npm audit` | Still `ENOLOCK`, on purpose. There are no Node dependencies, so no lockfile was added. |
@@ -156,6 +156,21 @@ Every item from the attached audit, checked against the repo rather than trusted
 | Dead `moon` branch in `generate_v3.py`. | True. `moon(...) if False`. `moon` was never defined. | Removed. |
 | iOS/Android not ready. No login, so Sign in with Apple is N/A. | True. | Open with the app-vs-print decision. |
 | No committed secrets. PDF rebuild 37/37. `pip-audit` clean. | No secret-like strings found (keys, tokens, private keys). PDF rebuild reproduced at 37/37. The hashed lock audited clean. | Holds. See rotation. |
+
+## Decision sheet
+
+Nothing in this table is chosen. Each row is a question, the options, and where the sample lives.
+
+| Decision | Options | Sample |
+| --- | --- | --- |
+| Stroke | Keep 2pt (the book today), or use a redraw so 4pt stays colorable | `drafts/stroke_compare.svg`. The review artifact adds `stroke_compare.png`. |
+| Trim | 8.5×11 no bleed (the default PDF). 8×10 with outside bleed (KDP paperback). 8.25×11 with outside bleed (KDP hardcover list, not paperback). | `docs/trim-size-options.md`. CI builds the two bleed files under `/tmp` and preflights them. |
+| Paper, for the spine only | White 0.002252 in/page, cream 0.0025, groundwood 0.00235, color 0.002347. KDP's published multipliers. | `drafts/cover_template.svg` lists all four. The picture uses color paper as labeled example geometry. |
+| Title, imprint, price | Still blank | The cover template prints `[TITLE]`, `[IMPRINT]`, and `[PRICE]` only. |
+| Channel | Print, kids app, or both | `docs/print-vs-app.md` |
+| License and public repo | Code license and art license can differ. The repo can stay public or not. | `docs/license-options.md`. No `LICENSE` file. |
+| Which interior ships | v3 is the working interior, including the bonus page. v1, v2, and the archived sprint stay in the tree. | Not selected. |
+| AI disclosure at listing | The metadata draft says the SVGs are procedural. Confirm before any listing. | `Milo_Prototype/Milo_Metadata_Draft.md` |
 
 ## Needs Jamil's OK
 
